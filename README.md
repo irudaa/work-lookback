@@ -4,15 +4,55 @@ A Claude Code skill that turns your own sessions into a private year in review: 
 
 It is for your own reflection. It does not measure performance, and nobody should ask you for your page.
 
-## Install
+![The top of an example page: a calendar with a cross for every day worked, and totals for hours, days, messages, sessions and tokens](docs/page.png)
 
-You need Claude Code and Python 3.9 or newer.
+![A word cloud in the shape of a Christmas tree, next to bars showing the kinds of prompts sent](docs/word-tree.png)
 
-1. Unzip `work-lookback.skill` (it is a zip file) into `~/.claude/skills/`. You should end up with `~/.claude/skills/work-lookback/SKILL.md`.
-2. Start a new Claude Code session in any folder.
-3. Type `/work-lookback`, or ask "what did I do this year?"
+*Both pictures use made-up data.*
 
-Say so if you want only a month or a quarter. If you use Miro, Figma or GitHub, connect them first so Claude can check your work there. It reads them and changes nothing.
+## How to use it
+
+You need [Claude Code](https://code.claude.com/docs) and Python 3.9 or newer.
+
+### 1. Install
+
+Type these two lines in Claude Code, one at a time:
+
+```
+/plugin marketplace add irudaa/work-lookback
+/plugin install work-lookback@irudaa
+```
+
+If you use the desktop app, run them in a terminal instead:
+
+```bash
+claude plugin marketplace add irudaa/work-lookback
+claude plugin install work-lookback@irudaa
+```
+
+While this repository is private, you need to be invited to it and signed in to GitHub on your computer. If you were sent a `work-lookback.skill` file instead, it is a zip file: unzip it into `~/.claude/skills/`.
+
+### 2. Ask for your page
+
+Start a new session in any folder and ask in your own words:
+
+- "What did I do this year?"
+- "Look back over my last quarter"
+- "What did I leave unfinished?"
+
+If you use Miro, Figma or GitHub, connect them first so Claude can check your work there. It reads them and changes nothing.
+
+### 3. Correct it
+
+Claude counts, reads, and builds a private page. Then it tells you what it could not see. You know what mattered and the record doesn't, so tell it what is wrong or missing and ask it to rebuild.
+
+### 4. Pick something up again
+
+Each unfinished item has a prompt you can copy into a new session to carry on where you stopped.
+
+### 5. Come back
+
+Claude Code deletes old sessions after a while. Run this every month or quarter so nothing is lost before your year in review.
 
 ## What happens to your data
 

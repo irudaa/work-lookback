@@ -1,0 +1,12 @@
+{
+  "name": "irudaa",
+  "owner": { "name": "irudaa" },
+  "description": "Claude Code skills by irudaa",
+  "plugins": [
+    {
+      "name": "work-lookback",
+      "source": "./",
+      "description": "Turn your own Claude Code sessions into a private year in review"
+    }
+  ]
+}
