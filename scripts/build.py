@@ -65,8 +65,11 @@ def check(stats, story, folder="."):
         if any(type(p.get(f)) is not int or p[f] < 1 for f in ("days", "count")):
             bad.append(f"{where}: days and count must be the different days and the conversations you counted")
         p["evidence"] = evidence(p, where)
-    if people and not story.get("people_how"):
-        bad.append("people_how: say what was counted and what is missing")
+    places, how = list(dict.fromkeys(p.get("where", "") for p in people)), story.get("people_how")
+    if people and not (all(how.get(w) for w in places) if isinstance(how, dict) else how and len(places) == 1):
+        bad.append("people_how: say what was counted and what is missing, once for each 'where' if there are several")
+    if len(places) > 1 and "" in places:
+        bad.append("people: every person needs 'where' when there is more than one place")
 
     used, themes = set(), []
     for t in story.get("themes", []):
@@ -94,7 +97,7 @@ def check(stats, story, folder="."):
     if bad:
         raise ValueError("\n".join(bad))
     # Days first: one long review on one day is not the person you worked with most.
-    story["people"] = sorted(people, key=lambda p: (-p["days"], -p["count"]))
+    story["people"] = sorted(people, key=lambda p: (places.index(p.get("where", "")), -p["days"], -p["count"]))
 
     keep = ("sources", "period", "first_record", "generated", "sessions", "prompts", "active_days", "longest_streak", "hours", "scheduled_runs",
             "tokens", "months", "days", "day_hours", "clock", "prompt_log_before_first_record", "models", "skills", "prompt_words", "prompt_kinds", "prompt_counted")
@@ -104,30 +107,32 @@ def check(stats, story, folder="."):
 def caveats(s):
     """Limits that are always true of these numbers; story.json adds the ones special to this person."""
     h, t, src = s["hours"], s["tokens"], s.get("sources", ["code"])
-    code, chat = "code" in src, "chat" in src
+    code, chat, cdx = "code" in src, "chat" in src, "codex" in src
+    who = "Claude and Codex" if cdx and len(src) > 1 else "Codex" if cdx else "Claude"
+    local, away = code or cdx, [n for k, n in (("code", "Claude Code"), ("chat", "Claude chat"), ("codex", "Codex")) if k not in src]
     first = date.fromisoformat(s["first_record"])
     out = []
     if s["first_record"] > s["period"][0]:
         out.append({"title": f"Records start on {first.day} {first:%B}", "effect": "Too low",
-                    "text": ("Full sessions before that are not on this computer. " if code else "The export has nothing before that. ") + "Empty days before then and striped months mean no record, not no work."})
-    if code and chat and s["first_code_record"] > s["first_record"]:
+                    "text": ("Full sessions before that are not on this computer. " if local else "The export has nothing before that. ") + "Empty days before then and striped months mean no record, not no work."})
+    if code and len(src) > 1 and (s.get("first_code_record") or "") > s["first_record"]:
         c = date.fromisoformat(s["first_code_record"])
         out.append({"title": f"Claude Code records start on {c.day} {c:%B}", "effect": "Too low",
-                    "text": "Before that, only chat is counted. A rise around that date can mean more records, not more work."})
+                    "text": "Before that, the other sources are all there is. A rise around that date can mean more records, not more work."})
     out += [
         {"title": "Hours are an estimate", "effect": "Unsure",
          "text": f"They add up the pauses between your messages and skip long breaks. Skipping breaks over 15 minutes gives {h['low']} hours; over an hour gives {h['high']}. "
-                 "Work done away from Claude is not in there at all."},
-        {"title": "One computer and Claude chat" if code and chat else "One computer, Claude Code only" if code else "Claude chat only", "effect": "Too low",
-         "text": ("Other computers and cloud sessions are not counted. " if code and chat else "Claude chat, other computers and cloud sessions are not counted. " if code else "Claude Code is not counted. ")
+                 f"Work done away from {who} is not in there at all."},
+        {"title": ("One computer and Claude chat" if chat else f"One computer, {'Claude Code and Codex' if code and cdx else 'Codex' if cdx else 'Claude Code'} only") if local else "Claude chat only", "effect": "Too low",
+         "text": "".join(f"{n} is not counted. " for n in away if n != "Codex") + ("Other computers and cloud sessions are not counted. " if local else "")
                  + ("Deleted and incognito chats are not in the export. " if chat else "") + "Time in meetings, design tools or email is not counted."},
         {"title": "Tokens are not effort", "effect": "Too high",
-         "text": f"Claude wrote {t.get('output', 0) / 1e6:.1f} million tokens, and that is the figure shown. It also reread {t.get('cache_read', 0) / 1e9:.1f} billion from cache, "
-                 "which grows with long sessions and says little about output. Helper agents are included." + (" Chat exports have no token counts, so this is Claude Code only." if chat else "")},
+         "text": f"{who} wrote {t.get('output', 0) / 1e6:.1f} million tokens, and that is the figure shown. It also reread {t.get('cache_read', 0) / 1e9:.1f} billion from cache, "
+                 "which grows with long sessions and says little about output. Helper agents are included." + (" Chat exports have no token counts, so chat is missing here." if chat else "")},
         {"title": "Automatic runs are left out", "effect": "Handled",
-         "text": f"{s['scheduled_runs']} scheduled runs started by themselves. They are not in your messages, days or hours, but their tokens are in the token count."},
+         "text": f"{s['scheduled_runs']} runs were started by a schedule{', a script or another app' if cdx else ''}. They are not in your messages, days or hours, but their tokens are in the token count."},
         {"title": "Wins and setbacks are a reading", "effect": "Unsure",
-         "text": "Claude sorted the work. Items marked Checked were looked up where the work lives. The others rest on what was said in sessions, so correct them."},
+         "text": "AI sorted the work. Items marked Checked were looked up where the work lives. The others rest on what was said in sessions, so correct them."},
     ]
     drop = {"Tokens are not effort": not t.get("output"), "Automatic runs are left out": not s["scheduled_runs"]}
     return [c for c in out if not drop.get(c["title"])]
@@ -168,7 +173,10 @@ def selftest():
         raise AssertionError(f"accepted {wrong}")
     who = lambda **k: {"name": "n", "what": "w", "count": 2, "days": 2, "check": "read", "evidence": [{"session": "abcdefgh"}], **k}
     assert [p["count"] for p in check(stats, {"people": [who(count=9, days=1), who(), who(count=5)], "people_how": "h"})["story"]["people"]] == [5, 2, 9]
-    for wrong in ({"people": [who(count="many")], "people_how": "h"}, {"people": [who(evidence=[])], "people_how": "h"}, {"people": [who()]}):
+    two = check(stats, {"people": [who(where="B", days=1), who(where="A", days=9)], "people_how": {"A": "h", "B": "h"}})["story"]["people"]
+    assert [p["where"] for p in two] == ["B", "A"], "places keep the order they were written in"
+    for wrong in ({"people": [who(count="many")], "people_how": "h"}, {"people": [who(evidence=[])], "people_how": "h"}, {"people": [who()]},
+                  {"people": [who(where="A"), who(where="B")], "people_how": "h"}, {"people": [who(where="A"), who()], "people_how": {"A": "h", "": "h"}}):
         try:
             check(stats, wrong)
         except ValueError:

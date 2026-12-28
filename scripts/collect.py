@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Count a period of work with Claude: every Claude Code folder on this machine, a Claude chat export, or both.
+"""Count a period of work with AI: every Claude Code folder on this machine, Codex, a Claude chat export, or any mix.
 
   collect.py --from 2026-01-01 --to 2026-12-31 --out DIR
   collect.py --chat EXPORT.zip --tz Europe/Paris --out DIR     (add --chat again for each part)
+  collect.py --codex --out DIR                                  (add OpenAI Codex sessions)
   collect.py --selftest
 
 Writes DIR/stats.json (numbers for the page) and DIR/digest.md (what each
@@ -16,7 +17,7 @@ from multiprocessing import Pool
 from urllib.parse import unquote
 from zoneinfo import ZoneInfo
 
-import chats, words
+import chats, codex, words
 
 HOME = os.path.expanduser("~")
 GAPS = (15, 30, 60)  # minutes; the middle one is the headline, the others give the range
@@ -155,16 +156,17 @@ def app_titles():
     return found
 
 
-def collect(root, start, end, exports=()):
+def collect(root, start, end, exports=(), codex_root=None):
     files = sorted(glob.glob(glob.escape(root) + "/**/*.jsonl", recursive=True), key=os.path.getsize, reverse=True)
-    if not files and not exports:
-        sys.exit(f"No Claude Code sessions in {root}. In Claude chat, pass the data export with --chat.")
+    if not files and not exports and not (codex_root and codex.files(codex_root)):
+        sys.exit(f"No Claude Code sessions in {root}. In Claude chat, pass the data export with --chat. For OpenAI Codex, add --codex.")
     human, usage, sched, prs, titles, last, links, skill_uses, bad = {}, {}, {}, {}, {}, {}, {}, set(), 0
     chat = chats.read(exports, clean, LINK)
     if exports and not chat["human"]:
         sys.exit("No conversations found in the export. It should contain a conversations.json.")
+    cdx = codex.read(codex_root, clean, LINK) if codex_root else {"ids": set()}
     with Pool(max(1, min(6, (os.cpu_count() or 2) - 2, len(files)))) as pool:
-        for r in chain([chat], pool.imap_unordered(read_file, files)):
+        for r in chain([chat], [cdx] if codex_root else [], pool.imap_unordered(read_file, files)):
             # Forked and resumed sessions copy old lines, so everything is keyed by its own id.
             for u in r["human"]:
                 human.setdefault(u[0], u)
@@ -228,9 +230,10 @@ def collect(root, start, end, exports=()):
         run = run + 1 if prev and d - prev == timedelta(1) else 1
         best, prev = max(best, run), d
     cover = min(times + [local(u[0]) for u in U]).date()
-    code = [t for t, h in H if h[2] not in chat["title"]] + [local(u[0]) for u in U]
+    other = chat["title"].keys() | cdx["ids"]
+    code = [t for t, h in H if h[2] not in other] + [local(u[0]) for u in U if u[1] not in other]
     code_from = min(code).date() if code else None
-    sources = (["code"] if code else []) + (["chat"] if any(h[2] in chat["title"] for _, h in H) else [])
+    sources = (["code"] if code else []) + (["chat"] if any(h[2] in chat["title"] for _, h in H) else []) + (["codex"] if any(h[2] in cdx["ids"] for _, h in H) else [])
     boards = defaultdict(lambda: {"names": Counter(), "sessions": set(), "dates": set()})
     for ((tool, key), sid, day), names in links.items():
         if start.isoformat() <= day <= end.isoformat() and sid in sessions and sid != os.environ.get("CLAUDE_CODE_SESSION_ID"):  # not the look-back itself
@@ -267,7 +270,7 @@ def collect(root, start, end, exports=()):
         lines += ["PRs: " + " ".join(sorted(by_sess[sid]))] if by_sess[sid] else []
         picks = s["prompts"][:1] + (s["prompts"][-2:] if n > 2 else s["prompts"][1:])
         lines += [f"- you: {p[:260]}" for p in picks if p]
-        lines += [f"- Claude, last: {last[sid][1][:420]}"] if sid in last else []
+        lines += [f"- {'Codex' if sid in cdx['ids'] else 'Claude'}, last: {last[sid][1][:420]}"] if sid in last else []
         lines.append("")
     if early:
         lines += ["## Prompt log before the first full transcript (typed text only, no replies)"]
@@ -303,6 +306,30 @@ def selftest():
             z.writestr("users.json", "[]")
         both, _ = collect(d, date(2026, 1, 1), date(2026, 12, 31), [outer, inner])
         only, text = collect(f"{d}/none", date(2026, 1, 1), date(2026, 12, 31), [outer])
+
+        def ev(ts, kind, **p):
+            return json.dumps({"type": kind, "timestamp": f"2026-05-01T{ts}Z", "payload": p})
+
+        def used(ts, i, c, o):
+            return ev(ts, "event_msg", type="token_count", info={"total_token_usage": {"input_tokens": i, "cached_input_tokens": c, "output_tokens": o}})
+        talk = lambda ts, t: ev(ts, "event_msg", type="user_message", message=t)
+        os.makedirs(f"{d}/cx/sessions/2026")
+        mine = [talk("09:00:01", "# Context\n## My request for Codex: fix it"), used("09:00:02", 100, 60, 7), used("09:00:03", 100, 60, 7)]
+        for name, lines in {
+            "main": [ev("09:00:00", "session_meta", id="m", cwd="/x/shop", source="cli"), ev("09:00:00", "turn_context", model="gpt"), *mine,
+                     ev("09:00:01.5", "event_msg", type="item_completed", item={"type": "UserMessage", "content": [{"text": "# Context\n## My request for Codex: fix it"}]})],
+            # a helper repeats the parent in its first instant, then adds 3 tokens of its own
+            "helper": [ev("09:10:00", "session_meta", id="h", forked_from_id="m", source={"subagent": {}}), ev("09:10:00", "session_meta", id="m", source="cli"),
+                       talk("09:10:00.1", "fix it"), used("09:10:00.2", 100, 60, 7), talk("09:10:05", "check it"), used("09:10:06", 110, 60, 10)],
+            "script": [ev("10:00:00", "session_meta", id="e", source="exec"), talk("10:00:01", "ping")],
+        }.items():
+            with open(f"{d}/cx/sessions/2026/rollout-{name}.jsonl", "w", encoding="utf-8") as f:
+                f.write("\n".join(lines))
+        cx, cx_text = collect(f"{d}/none", date(2026, 1, 1), date(2026, 12, 31), codex_root=f"{d}/cx")
+        mix, _ = collect(d, date(2026, 1, 1), date(2026, 3, 31), codex_root=f"{d}/cx")
+    assert (cx["sources"], cx["prompts"], cx["sessions"], cx["scheduled_runs"], cx["first_code_record"]) == (["codex"], 1, 1, 1, None), cx
+    assert cx["tokens"] == {"output": 10, "cache_read": 60, "new_input": 50} and cx["projects"][0]["name"] == "shop", cx
+    assert "- you: fix it" in cx_text and mix["sources"] == ["code"], cx_text
     assert (both["sources"], both["prompts"], both["sessions"], both["first_code_record"]) == (["code", "chat"], 5, 2, "2026-03-04"), both
     assert (only["sources"], only["prompts"], only["tokens"], only["first_code_record"]) == (["chat"], 2, {}, None), only
     assert "Trip" in text and "Here is a plan" in text and "long file" not in text
@@ -324,6 +351,7 @@ if __name__ == "__main__":
     p.add_argument("--to", dest="end", type=date.fromisoformat, default=date.today())
     p.add_argument("--root", default=os.path.join(os.environ.get("CLAUDE_CONFIG_DIR", f"{HOME}/.claude"), "projects"))
     p.add_argument("--chat", action="append", default=[], metavar="EXPORT", help="Claude chat export: zip, folder or conversations.json")
+    p.add_argument("--codex", action="store_true", help="also count OpenAI Codex sessions on this computer")
     p.add_argument("--tz", help="time zone of the person, such as Europe/Paris, when this computer is not theirs")
     p.add_argument("--out")
     p.add_argument("--selftest", action="store_true")
@@ -343,7 +371,7 @@ if __name__ == "__main__":
     else:
         if not a.out:
             p.error("--out is required")
-        stats, digest = collect(a.root, a.start, a.end, [os.path.expanduser(c) for c in a.chat])
+        stats, digest = collect(a.root, a.start, a.end, [os.path.expanduser(c) for c in a.chat], codex.ROOT if a.codex else None)
         a.out = os.path.expanduser(a.out)
         os.makedirs(a.out, exist_ok=True)
         with open(f"{a.out}/stats.json", "w", encoding="utf-8") as f:
@@ -352,3 +380,5 @@ if __name__ == "__main__":
             f.write(digest)
         print(json.dumps({k: v for k, v in stats.items() if k not in ("days", "day_hours", "clock", "boards", "session_list", "prompt_words")}, indent=1, ensure_ascii=False))
         print(f"digest: {len(digest):,} characters")
+        if not a.codex and codex.files(codex.ROOT):
+            print("There are also OpenAI Codex sessions on this computer. Ask before adding them with --codex.")
