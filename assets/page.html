@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1c14);--ink:light-dark(#12291f,#f1f8f4);--soft:light-dark(#456053,#b4ccbf);--line:light-dark(#d3e1d9,#2a4a3b);
---fir:light-dark(#0f4d36,#0d3a29);--mark:light-dark(#0f4d36,#cfe8db);--bar:light-dark(#1b7a53,#5fc394);--red:light-dark(#c8202b,#ff7a72);--gold:light-dark(#c48608,#ffd166);--tint:light-dark(#eff6f2,#10291e);--btn:light-dark(#c8202b,#ff8d86);--btnink:light-dark(#fff,#2b0508)}
+:root{color-scheme:light;--bg:#fff;--ink:#12291f;--soft:#456053;--line:#d3e1d9;
+--fir:#0f4d36;--mark:#0f4d36;--bar:#1b7a53;--red:#c8202b;--gold:#c48608;--tint:#eff6f2;--btn:#c8202b;--btnink:#fff}
 :root{--pale:#d9eee3}
-/* The page's own switch wins over the viewer's light or dark setting. */
-:root[data-look]{color-scheme:light}:root[data-look=dark]{color-scheme:dark}
+/* Dark mode is plain: greys, one accent, no decorations. */
+:root[data-look=dark]{color-scheme:dark;--bg:#161616;--fir:#161616;--tint:#212121;--ink:#f2f2f2;--soft:#b5b5b5;--pale:#b5b5b5;--line:#3a3a3a;--mark:#d6d6d6;--bar:#c4c4c4;--red:#8ab8ff;--gold:#8ab8ff;--btn:#f2f2f2;--btnink:#161616}
+[data-look=dark] :is(.garland,.drift,.trim){display:none}[data-look=dark] .hero{padding-top:96px;padding-bottom:40px}[data-look=dark] .cal{padding:0}[data-look=dark] .looks{background:var(--tint)}[data-look=dark] .looks label:hover{background:var(--line)}
 :root[data-look=ny]{--bg:#fff;--ink:#1c1914;--soft:#5d574c;--line:#dedad1;--fir:#17130e;--mark:#1c1914;--bar:#8a6200;--red:#b01667;--gold:#c48608;--tint:#f6f5f2;--btn:#b01667;--btnink:#fff;--pale:#e9e2d3}
 .looks{position:absolute;z-index:2;top:14px;right:max(5vw,16px);margin:0;padding:4px;display:flex;flex-wrap:nowrap;gap:2px;background:var(--bg);color:var(--ink);border-radius:12px}
 .looks label{position:relative;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:9px;font-size:16px;font-weight:500;cursor:pointer;white-space:nowrap}.looks label:hover{background:var(--tint)}
@@ -91,13 +92,13 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font
 
 <section class="band tint"><div class="in"><div class="head"><h2>Where your attention went</h2><p>Share of your messages, grouped by topic by Claude. A message can be one word or a full brief, so read this as attention, not hours.</p><p id="shotn"></p></div><ul class="bars" id="themes"></ul></div></section>
 
-<section class="band"><div class="in"><div class="head"><svg class="trim" data-trim="done" viewBox="0 0 300 64" aria-hidden="true"></svg><h2 data-ny="Finished, and worth a toast">Finished, and on the tree</h2><p id="donen"></p></div><ul class="items" id="done"></ul></div></section>
+<section class="band"><div class="in"><div class="head"><svg class="trim" data-trim="done" viewBox="0 0 300 64" aria-hidden="true"></svg><h2 data-ny="Finished, and worth a toast" data-dark="Finished">Finished, and on the tree</h2><p id="donen"></p></div><ul class="items" id="done"></ul></div></section>
 
-<section class="band tint"><div class="in"><div class="head"><svg class="trim" data-trim="didnt" viewBox="0 0 300 64" aria-hidden="true"></svg><h2 data-ny="Fizzled, and what it taught">Cracked, and what it taught</h2><p>Work that failed, stalled or was thrown away, and what it left behind.</p></div><ul class="items" id="didnt"></ul></div></section>
+<section class="band tint"><div class="in"><div class="head"><svg class="trim" data-trim="didnt" viewBox="0 0 300 64" aria-hidden="true"></svg><h2 data-ny="Fizzled, and what it taught" data-dark="What didn't work, and what it taught">Cracked, and what it taught</h2><p>Work that failed, stalled or was thrown away, and what it left behind.</p></div><ul class="items" id="didnt"></ul></div></section>
 
-<section class="band"><div class="in"><div class="head"><svg class="trim" data-trim="active" viewBox="0 0 300 64" aria-hidden="true"></svg><h2 data-ny="Fuse still burning">Still being hung</h2><p id="actn"></p></div><ul class="items" id="active"></ul></div></section>
+<section class="band"><div class="in"><div class="head"><svg class="trim" data-trim="active" viewBox="0 0 300 64" aria-hidden="true"></svg><h2 data-ny="Fuse still burning" data-dark="Still in progress">Still being hung</h2><p id="actn"></p></div><ul class="items" id="active"></ul></div></section>
 
-<section class="band tint"><div class="in"><div class="head"><svg class="trim" data-trim="quiet" viewBox="0 0 300 64" aria-hidden="true"></svg><h2 data-ny="Not lit yet">Left in the box</h2><p>These went quiet without an ending. Letting one go is a fair choice.</p></div><ul class="items" id="quiet"></ul></div></section>
+<section class="band tint"><div class="in"><div class="head"><svg class="trim" data-trim="quiet" viewBox="0 0 300 64" aria-hidden="true"></svg><h2 data-ny="Not lit yet" data-dark="Gone quiet">Left in the box</h2><p>These went quiet without an ending. Letting one go is a fair choice.</p></div><ul class="items" id="quiet"></ul></div></section>
 
 <section class="band"><div class="in"><div class="head"><h2>Your turn</h2><p>A transcript can't know what mattered to you. Your answers stay in this browser only. Copy them if you want to keep them.</p></div><div class="ask" id="ask"></div></div></section>
 
@@ -192,9 +193,9 @@ const kt=S.prompt_kinds[0][1]||1;$('kinds').innerHTML=S.prompt_kinds.map(([k,v])
 $('wordn').textContent='Share of your messages, sorted by matching words, so it is approximate. One message can be of several kinds. Links, file names and very common words are left out.';
 $('wtable').innerHTML='<tr><th>Word<th>Messages</tr>'+S.prompt_words.slice(0,30).map(([w,v])=>`<tr><td>${esc(w)}<td>${n(v)}</tr>`).join('');
 const tree=$('tree'),pen=document.createElement('canvas').getContext('2d');let last=0;
-const grow=()=>{const W=tree.clientWidth,ny=look==='ny',pad=W<460?16:22,rim=W<460?20:34;if(!W||W===last)return;last=W;const small=W<460,list=S.prompt_words.slice(0,small?44:70),hi=Math.sqrt(list[0][1]),lo=Math.sqrt(list.at(-1)[1]),min=small?14:15,max=small?38:62;
+const grow=()=>{const W=tree.clientWidth,ny=look!=='xmas',pad=W<460?16:22,rim=W<460?20:34;if(!W||W===last)return;last=W;const small=W<460,list=S.prompt_words.slice(0,small?44:70),hi=Math.sqrt(list[0][1]),lo=Math.sqrt(list.at(-1)[1]),min=small?14:15,max=small?38:62;
   const items=list.map(([w,v,ask])=>{const s=min+(max-min)*((Math.sqrt(v)-lo)/(hi-lo||1))**1.25;pen.font=`600 ${s}px Gabarito, sans-serif`;return {w,v,ask,s,b:pen.measureText(w).width+(small?7:10),h:s*1.02}});
-  // Each word takes the first free place on a spiral inside the shape: a tree, or a firework for New Year. It grows until all of them fit.
+  // Each word takes the first free place on a spiral inside the shape: a tree for Christmas, a firework for New Year, a plain oval in dark mode. It grows until all of them fit.
   for(let H=W*.75;H<W*3;H*=1.06){const put=[];
     const ok=items.every(o=>{for(let a=0;a<260;a+=.13){const x=a*W/560*Math.cos(a),y=H*(ny?.5:.66)+a*H/420*Math.sin(a),t=y-o.h/2;
       if(ny?((Math.abs(x)+o.b/2)/(W/2-rim))**2+((Math.abs(y-H/2)+o.h/2)/(H/2))**2>1:t<0||y+o.h/2>H||Math.abs(x)+o.b/2>t/H*W/2+pad)continue;
@@ -202,7 +203,7 @@ const grow=()=>{const W=tree.clientWidth,ny=look==='ny',pad=W<460?16:22,rim=W<46
     if(!ok)continue;
     const up=ny?rim:50-Math.min(...put.map(o=>o.y-o.h/2)),X=W/2;tree.setAttribute('viewBox',`0 0 ${W} ${H+up+(ny?rim:52)}`);
     const rays=()=>[...Array(56)].map((_,i)=>{const a=i*Math.PI/28,c=Math.cos(a),s=Math.sin(a),l=rim*(i%2?.45:.85),k=i%4?'var(--gold)':'var(--red)';return `<path d="M${(X+c*(X-rim+2)).toFixed(1)} ${(up+H/2+s*(H/2+2)).toFixed(1)}l${(c*l).toFixed(1)} ${(s*l).toFixed(1)}" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`}).join('');
-    tree.innerHTML=(ny?rays():star(X,24,22))+put.map(o=>`<text${o.ask?' class="ask"':''} x="${(X+o.x).toFixed(1)}" y="${(up+o.y+o.s*.32).toFixed(1)}" font-size="${o.s.toFixed(1)}">${esc(o.w)}<title>${esc(o.w)}: ${n(o.v)} messages</title></text>`).join('')+(ny?'':`<rect x="${X-W*.045}" y="${H+up+8}" width="${W*.09}" height="40" rx="5" fill="var(--gold)"/>`);return}};
+    tree.innerHTML=(look==='ny'?rays():ny?'':star(X,24,22))+put.map(o=>`<text${o.ask?' class="ask"':''} x="${(X+o.x).toFixed(1)}" y="${(up+o.y+o.s*.32).toFixed(1)}" font-size="${o.s.toFixed(1)}">${esc(o.w)}<title>${esc(o.w)}: ${n(o.v)} messages</title></text>`).join('')+(ny?'':`<rect x="${X-W*.045}" y="${H+up+8}" width="${W*.09}" height="40" rx="5" fill="var(--gold)"/>`);return}};
 regrow=()=>{last=0;grow()};
 new ResizeObserver(grow).observe(tree);document.fonts?.load('600 20px Gabarito').then(regrow);
 }else $('words').remove();
@@ -232,8 +233,8 @@ list('active',act,row);list('quiet',open.filter(x=>x.state==='quiet'),row);
 for(const i of ['done','didnt','active','quiet'])if(!$(i).querySelector('h3'))$(i).closest('.band').remove();
 document.querySelectorAll('main>.band').forEach((b,i)=>b.classList.toggle('tint',i%2===1));
 // Theme switch, remembered in this browser. Until someone picks, a dark viewer gets the dark page.
-const root=document.documentElement,paint=v=>{look=v;root.dataset.look=v;const s=v==='ny'?'ny':'xmas';$('garland').innerHTML=s==='ny'?sky:pine;document.querySelectorAll('[data-trim]').forEach(trims[s]);
-  document.querySelectorAll('[data-ny]').forEach(h=>{h.dataset.xmas??=h.textContent;h.textContent=h.dataset[s]});document.querySelector(`#looks [value=${v}]`).checked=true;regrow()};
+const root=document.documentElement,paint=v=>{look=v;root.dataset.look=v;if(v!=='dark'){$('garland').innerHTML=v==='ny'?sky:pine;document.querySelectorAll('[data-trim]').forEach(trims[v])}
+  document.querySelectorAll('[data-ny]').forEach(h=>{h.dataset.xmas??=h.textContent;h.textContent=h.dataset[v]});document.querySelector(`#looks [value=${v}]`).checked=true;regrow()};
 {const ok=['xmas','ny','dark'];let v;try{v=localStorage.getItem('lookback-look')}catch{}
 const night=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;paint(ok.includes(v)?v:night?'dark':ok.includes(T.look)?T.look:'xmas')}
 $('looks').addEventListener('change',e=>{document.body.classList.remove('sewn');paint(e.target.value);setTimeout(()=>document.body.classList.add('sewn'),2100);try{localStorage.setItem('lookback-look',e.target.value)}catch{}});
