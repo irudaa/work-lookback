@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>My work year</title>
+<meta name="claude:search" content="A personal year in review of work done with Claude, drawn as a Christmas calendar with a cross for each working day. It shows monthly trends, hours of the day, finished work, setbacks, open threads and what the numbers can get wrong. The reader decides what to resume and writes short reflections. Also called a wrapped, retrospective or look back.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1c14);--ink:light-dark(#12291f,#f1f8f4);--soft:light-dark(#456053,#b4ccbf);--line:light-dark(#d3e1d9,#2a4a3b);
+--fir:light-dark(#0f4d36,#0d3a29);--mark:light-dark(#0f4d36,#cfe8db);--bar:light-dark(#1b7a53,#5fc394);--red:light-dark(#c8202b,#ff7a72);--gold:light-dark(#c48608,#ffd166);--tint:light-dark(#eff6f2,#10291e);--btn:light-dark(#c8202b,#ff8d86);--btnink:light-dark(#fff,#2b0508)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Gabarito",Figtree,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px);font-weight:600}h2{font-size:clamp(28px,3.6vw,40px);font-weight:600}h3{font-size:21px;font-weight:600;line-height:1.25}
+p{margin:0;max-width:66ch;text-wrap:pretty}a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.hero{background:var(--fir);color:#fff;position:relative;padding-top:190px;padding-bottom:110px}.hero .in{display:grid;gap:28px}.hero header{display:grid;gap:14px}.hero header p{color:#d9eee3}
+.garland{position:absolute;inset:0 0 auto;width:100%;height:180px;display:block}.drift{position:absolute;inset:auto 0 -1px;width:100%;height:70px;display:block;fill:var(--bg)}
+.orn{transform-box:view-box;animation:sway 1.1s ease-in-out 3 alternate}.orn:hover{animation:swing .5s ease-in-out 4 alternate}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(4deg)}}@keyframes swing{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.cal{background:var(--bg);color:var(--ink);border-radius:18px;padding:clamp(12px,2vw,24px);display:grid;gap:18px}
+.quilt{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.few{justify-self:start;max-width:100%}.few .quilt{grid-template-columns:repeat(var(--n),minmax(0,210px))}
+.patch{background:var(--tint);padding:12px;display:grid;gap:8px;align-content:start;border-radius:10px}
+.patch b{font:600 17px/1.2 Gabarito,sans-serif;display:flex;justify-content:space-between;gap:6px}
+.patch b span{font:500 14px/1.4 Figtree,sans-serif;color:var(--soft)}.patch svg{width:100%;display:block;overflow:visible}
+.patch.none{background:repeating-linear-gradient(45deg,var(--tint) 0 8px,transparent 8px 16px);box-shadow:inset 0 0 0 1px var(--line)}.patch.none p{font-size:14px;line-height:1.35;color:var(--soft)}
+.day{animation:hang .35s both}.sewn .day{animation:none}.x{stroke:var(--mark);stroke-width:2;stroke-linecap:round;fill:none}.x.run{stroke:var(--red)}.b{fill:var(--red)}.star{fill:var(--gold)}.cap{fill:var(--gold)}.shine{fill:none;stroke:#fff;stroke-opacity:.75;stroke-linecap:round}.dot{fill:var(--soft);opacity:.45}.hit{fill:transparent}
+.hit:hover{fill:color-mix(in srgb,var(--bar) 22%,transparent)}
+@keyframes hang{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.key{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:15px;color:var(--soft)}.key span{display:flex;align-items:center;gap:8px}.key svg{width:20px;height:20px;flex:none}
+.nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 28px;padding-top:4px}
+.nums div{display:grid;gap:2px;align-content:start}.nums strong{font:600 clamp(30px,3.6vw,44px)/1 "Gabarito",sans-serif}.nums span{font-size:16px}.nums em{font-style:normal;font-size:14px;color:#d9eee3}
+.head{display:grid;gap:12px;margin-bottom:28px}.head p{color:var(--soft)}.trim{width:300px;max-width:100%;height:64px;display:block;overflow:visible}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(32px,5vw,72px)}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:20px}.tabs button{all:unset;cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--soft);font-weight:500;border-bottom:3px solid transparent}
+.tabs [aria-pressed=true]{color:var(--ink);border-color:var(--red)}
+.cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:240px}.cols div{display:grid;grid-template-rows:1fr auto;text-align:center;font-size:14px;gap:6px}
+.cols i{align-self:end;display:block;background:var(--bar);border-radius:4px 4px 0 0;position:relative;min-height:2px;transition:height .3s}.cols i u{position:absolute;inset:auto 0 100%;text-decoration:none;font-style:normal;font-weight:600;padding-bottom:3px}
+.cols .no i{height:100%!important;border-radius:0;background:repeating-linear-gradient(45deg,var(--line) 0 2px,transparent 2px 9px)}.cols .no i u{display:none}
+.note{font-size:15px;color:var(--soft);margin-top:14px}
+.clock{width:100%;display:block}.clock circle{fill:var(--red)}.clock text{fill:var(--soft);font:14px Figtree,sans-serif}
+.bars{display:grid;gap:36px}.bars li{display:grid;gap:5px}.bars .t{display:flex;justify-content:space-between;gap:16px;font-weight:600}.bars i{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--bar)}#themes .t{font:600 25px/1.25 Gabarito,sans-serif}#themes p{font-size:17px}#themes>li{gap:8px}#kinds{gap:18px}
+[hidden]{display:none!important}.words{margin-top:clamp(56px,8vw,96px);align-items:center}.tree{width:100%;display:block;overflow:visible}.tree text{font-family:Gabarito,sans-serif;font-weight:600;text-anchor:middle;fill:var(--bar)}.tree text.ask{fill:var(--red)}.tkey{display:flex;flex-wrap:wrap;gap:4px 20px;font-weight:600}.tkey span:first-child{color:var(--bar)}.tkey span:last-child{color:var(--red)}.bars p{font-size:16px;color:var(--soft)}
+.strip{display:flex;gap:14px;overflow-x:auto;padding:12px 4px 14px;margin:0 -4px;scroll-snap-type:x proximity}.strip button{all:unset;cursor:zoom-in;flex:0 0 auto;width:min(300px,74vw);display:grid;gap:8px;align-content:start;scroll-snap-align:start;font-size:15px;line-height:1.35;color:var(--soft);border-radius:10px}
+.strip button:focus-visible{outline:3px solid var(--red);outline-offset:3px}.strip img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:10px;background:#fff;border:1px solid var(--line);display:block;transition:transform .2s}.strip button:hover img{transform:translateY(-3px)}.strip b{display:block;color:var(--ink);font-weight:600}
+dialog{border:0;padding:0;margin:auto;width:min(1240px,94vw);max-width:none;max-height:94vh;background:var(--bg);color:var(--ink);border-radius:14px;overflow:hidden}dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}dialog::backdrop{background:#04140dcc}.pic{overflow:auto;background:#fff}.pic img{display:block;max-width:100%;margin:auto}.dbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 16px}.dbar p{flex:1 1 220px}
+ul{list-style:none;margin:0;padding:0}
+.tint{background:var(--tint)}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,5vw,64px)}.items>li{border-top:1px solid var(--line);padding:22px 0 26px;display:grid;gap:10px;align-content:start}
+.ev{font-size:15px;color:var(--soft);display:grid;gap:4px}.ev li{overflow-wrap:anywhere}
+.mark{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;border:1.5px solid var(--ink);border-radius:99px;padding:2px 10px;justify-self:start}.mark.read{border-style:dashed;border-color:var(--soft);color:var(--soft)}
+.mark svg{width:14px;height:14px}
+dl{margin:0;display:grid;gap:10px}dt{font-weight:600}dd{margin:0}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 20px}legend{font-size:15px;font-weight:600;padding:0}
+label.pick{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.pick input{appearance:none;width:20px;height:20px;margin:0;border:1.5px solid var(--soft);border-radius:50%;display:grid;place-items:center;cursor:pointer}.pick input:checked{border-color:var(--red)}.pick input:checked::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--red)}
+.btn{font:600 16px Figtree,sans-serif;min-height:44px;padding:8px 18px;border-radius:8px;cursor:pointer;border:1.5px solid var(--ink);background:none;color:var(--ink);justify-self:start}.btn:hover{background:var(--tint)}.tint .btn:hover{background:var(--bg)}
+.btn.main{background:var(--btn);border-color:var(--btn);color:var(--btnink)}.btn.main:hover{background:color-mix(in srgb,var(--btn) 88%,var(--ink))}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.ask{display:grid;gap:28px;max-width:820px}.ask label{display:grid;gap:10px;font:600 21px/1.3 "Gabarito",sans-serif}textarea{font:17px/1.5 Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--soft);border-radius:8px;padding:12px 14px;min-height:96px;width:100%;resize:vertical}
+.cav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,4vw,48px)}.cav li{display:grid;gap:6px;align-content:start}.cav p{font-size:16px}.eff{font-size:15px;font-weight:600;color:var(--red)}
+details{margin-top:20px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}td,th{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+.src{display:grid;gap:12px;margin-top:40px;border-top:1px solid var(--line);padding-top:24px}.src li{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 24px}.src p{max-width:80ch}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#fff;color:#161b3d;font-size:15px;line-height:1.35;padding:8px 12px;border-radius:6px;box-shadow:0 4px 18px #0005;opacity:0;max-width:240px}
+#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:1000px){.quilt{grid-template-columns:repeat(4,minmax(0,1fr))}.nums{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.cav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.quilt{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.hero{padding-top:165px}.patch{padding:8px}.patch b{display:grid;gap:0}.nums,.items,.cav{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.src li{grid-template-columns:minmax(0,1fr)}.cols{gap:2px}.cols div{font-size:13px}.tabs{gap:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<section class="band hero"><svg class="garland" id="garland" viewBox="0 0 2400 180" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg><div class="in"><header><h1 id="title"></h1><p id="lede"></p></header>
+<div class="cal"><div class="quilt" id="quilt"></div><div class="key" id="key"></div></div><div class="nums" id="nums"></div></div><svg class="drift" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C120 8 260 10 400 36S640 66 790 38 1050 4 1200 34V70H0Z"/></svg></section>
+
+<main>
+<section class="band"><div class="in two">
+<div><div class="head"><h2 id="trendh"></h2></div><div class="tabs" id="tabs"></div><div class="cols" id="cols"></div><p class="note" id="trendn"></p>
+<details><summary>Show the monthly numbers</summary><table id="table"></table></details></div>
+<div><div class="head"><h2 id="clockh"></h2></div><svg class="clock" id="clock" role="img" aria-label="Messages by weekday and hour"></svg><p class="note">Bigger dot, more messages. Times use this computer's current time zone, so travel shifts them.</p></div>
+</div>
+<div class="in two words" id="words"><div><svg class="tree" id="tree" role="img" aria-label="Word cloud of your messages, shaped like a Christmas tree. The counts are in the table below."></svg></div>
+<div><div class="head"><h2 id="wordh"></h2><p>The bigger the word, the more messages it appears in.</p><p class="tkey"><span>What you worked on</span><span>What you asked for</span></p></div><ul class="bars" id="kinds"></ul><p class="note" id="wordn"></p><details><summary>Show the word counts</summary><table id="wtable"></table></details></div></div></section>
+
+<section class="band tint"><div class="in"><div class="head"><h2>Where your attention went</h2><p>Share of your messages, grouped by topic by Claude. A message can be one word or a full brief, so read this as attention, not hours.</p><p id="shotn"></p></div><ul class="bars" id="themes"></ul></div></section>
+
+<section class="band"><div class="in"><div class="head"><svg class="trim" data-trim="done" viewBox="0 0 300 64" aria-hidden="true"></svg><h2>Finished, and on the tree</h2><p id="donen"></p></div><ul class="items" id="done"></ul></div></section>
+
+<section class="band tint"><div class="in"><div class="head"><svg class="trim" data-trim="didnt" viewBox="0 0 300 64" aria-hidden="true"></svg><h2>Cracked, and what it taught</h2><p>Work that failed, stalled or was thrown away, and what it left behind.</p></div><ul class="items" id="didnt"></ul></div></section>
+
+<section class="band"><div class="in"><div class="head"><svg class="trim" data-trim="active" viewBox="0 0 300 64" aria-hidden="true"></svg><h2>Still being hung</h2><p id="actn"></p></div><ul class="items" id="active"></ul></div></section>
+
+<section class="band tint"><div class="in"><div class="head"><svg class="trim" data-trim="quiet" viewBox="0 0 300 64" aria-hidden="true"></svg><h2>Left in the box</h2><p>These went quiet without an ending. Letting one go is a fair choice.</p></div><ul class="items" id="quiet"></ul></div></section>
+
+<section class="band"><div class="in"><div class="head"><h2>Your turn</h2><p>A transcript can't know what mattered to you. Your answers stay in this browser only. Copy them if you want to keep them.</p></div><div class="ask" id="ask"></div></div></section>
+
+<section class="band tint"><div class="in"><div class="head"><h2>What could mislead you</h2><p>Each limit, and which way it pushes the picture.</p></div><ul class="cav" id="cav"></ul><ul class="src" id="src"></ul></div></section>
+</main>
+<dialog id="big" aria-labelledby="bigt"><div class="pic" tabindex="0" aria-label="Screenshot"><img id="bigi" alt=""></div><div class="dbar"><p id="bigt"></p><button type="button" class="btn" id="prev">Previous</button><button type="button" class="btn" id="next">Next</button><button type="button" class="btn" id="shut" autofocus>Close</button></div></dialog><div id="tip"></div><div id="say" role="status"></div>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+{
+const {stats:S,story:T}=JSON.parse(document.getElementById('data').textContent);
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),n=x=>Math.round(x).toLocaleString('en');
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],pad=x=>String(x).padStart(2,'0');
+const day=s=>{const [y,m,d]=s.split('-');return +d+' '+M[m-1]},hrs=x=>x&&x<10?x.toFixed(1):n(x),mil=(x=0)=>x>=1e7?n(x/1e6)+'M':x>=1e5?(x/1e6).toFixed(1)+'M':x>=1e3?n(x/1e3)+'K':n(x);
+// The twelve calendar months that end with the period.
+const [ey,em]=S.period[1].split('-').map(Number),months=[...Array(12)].map((_,i)=>{const d=new Date(ey,em-12+i,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)}).filter(m=>m>=S.period[0].slice(0,7));
+const recorded=m=>m>=S.first_record.slice(0,7);
+$('title').textContent=T.title;$('lede').textContent=T.lede;
+
+// Longest run of days in a row, shown in red.
+const next=s=>{const [y,m,d]=s.split('-').map(Number),t=new Date(y,m-1,d+1);return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())};
+let run=[],best=[];for(const d of Object.keys(S.days)){run=run.length&&next(run.at(-1))===d?[...run,d]:[d];if(run.length>best.length)best=run}
+if(best.length<2)best=[];const red=new Set(best),size=h=>h>=4?6:h>=2?4.7:h>=.5?3.4:2.1;let k=0;
+const star=(x,y,r)=>`<path class="star" d="M${[...Array(10)].map((_,i)=>{const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.46:r;return (x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}).join('L')}Z"/>`;
+const mini=(x,y,r)=>`<rect class="cap" x="${x-r*.28}" y="${y-r*1.3}" width="${r*.56}" height="${r*.5}" rx=".4"/><circle class="b" cx="${x}" cy="${y}" r="${r}"/>`+(r>3?`<path class="shine" stroke-width="${r*.18}" d="M${x-r*.58} ${y}A${r*.58} ${r*.58} 0 0 1 ${x} ${y-r*.58}"/>`:'');
+const mark1=(x,y,r,run)=>`<path class="x${run?' run':''}" d="M${x-r} ${y-r}L${x+r} ${y+r}M${x+r} ${y-r}L${x-r} ${y+r}"/>`;
+// Garland: pine needles along hanging curves, then big ornaments on strings. Seeded, so it is the same every time.
+{let q=7;const rnd=()=>(q=q*16807%2147483647)/2147483647,W=300,wire=x=>{const t=x%W/W;return 14+62*4*t*(1-t)},needles=['','',''];
+for(let x=0;x<2400;x+=3)for(let j=0;j<4;j++){const y=wire(x)+rnd()*8-4,a=rnd()*Math.PI*2,l=9+rnd()*13;needles[(rnd()*3)|0]+=`M${x} ${y.toFixed(1)}l${(Math.cos(a)*l).toFixed(1)} ${(Math.sin(a)*l*.8).toFixed(1)}`}
+let g=['#1f7a52','#3c9e70','#6cc297'].map((c,i)=>`<path d="${needles[i]}" stroke="${c}" stroke-width="1.7" stroke-linecap="round" fill="none"/>`).join('');
+const R='#d8232f',I='#fff',D='#f2b632',kinds=[(r,i)=>`<path d="M${-r} ${-r*.2}H${r}M${-r} ${r*.25}H${r}" stroke="${i}" stroke-width="${r*.2}"/>`,(r,i)=>`<path d="M${-r} 0${[1,2,3,4,5,6].map(k=>`L${-r+k*r/3} ${k%2?-r*.32:r*.12}`).join('')}" fill="none" stroke="${i}" stroke-width="${r*.17}"/>`,(r,i)=>[[-.5,-.2],[0,-.45],[.5,-.2],[-.25,.25],[.3,.3],[0,-.02],[0,.65]].map(([a,b])=>`<circle cx="${a*r}" cy="${b*r}" r="${r*.11}" fill="${i}"/>`).join(''),()=>''];
+const looks=[[R,I],[I,R],[R,D],[I,'#1b7a53'],[D,R]];
+let n=0;for(let x=50;x<2400;x+=100){const y=wire(x),r=[20,27,17,23,30,18,25][n%7],drop=[14,26,18,34,12,28][n%6],[c,i]=looks[n%5],cy=y+drop+r+5;
+g+=`<g class="orn" style="transform-origin:${x}px ${y}px;animation-delay:${-(n%4)*.3}s"><path d="M${x} ${y}V${cy-r-5}" stroke="#d9eee3" stroke-width="1.5"/><rect x="${x-r*.24}" y="${cy-r-6}" width="${r*.48}" height="8" rx="2" fill="${D}"/><clipPath id="orn${n}"><circle r="${r}"/></clipPath><g transform="translate(${x} ${cy})"><circle r="${r}" fill="${c}"/><g clip-path="url(#orn${n})">${kinds[n%4](r,i)}</g><path d="M${-r*.7} ${-r*.1}A${r*.72} ${r*.72} 0 0 1 ${-r*.1} ${-r*.7}" fill="none" stroke="${c===I?'#cfe3d8':'#fff'}" stroke-opacity=".8" stroke-width="${r*.1}" stroke-linecap="round"/></g></g>`;n++}
+$('garland').innerHTML=g}
+// Small string of ornaments above each list: hung, cracked, half hung, still packed.
+document.querySelectorAll('[data-trim]').forEach(e=>{const t=e.dataset.trim,xs=[26,80,134,188,242],yy=x=>8+x*(268-x)/1500,str=(x,l)=>`<path d="M${x} ${yy(x)}v${l}" stroke="var(--bar)" stroke-width="1.5"/>`,out=(x,y)=>`<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="var(--soft)" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+const wire=`<path d="M0 8Q134 ${8+2*134*134/1500} 268 8" fill="none" stroke="var(--bar)" stroke-width="2.5" stroke-linecap="round"/>`;
+e.innerHTML=t==='quiet'?`<path d="M6 26v32h168V26" fill="none" stroke="var(--bar)" stroke-width="2.5" stroke-linejoin="round"/>`+[34,72,110,148].map(x=>mini(x,43,10)).join('')
+:wire+xs.map((x,i)=>{const y=yy(x)+20;if(t==='active'&&i>2)return out(x,y);if(t==='didnt'&&i===2)return str(x,6)+`<path class="b" d="M${x-11} ${y}A11 11 0 0 1 ${x+11} ${y}l-5 4-4-5-4 6-4-5-4 4Z"/><path class="b" transform="translate(3 9) rotate(14 ${x} ${y})" d="M${x-11} ${y}l5 4 4-4 4 5 4-6 5 1A11 11 0 0 1 ${x-11} ${y}Z"/>`;return str(x,8)+(t==='done'&&i%2?star(x,y,13):mini(x,y,11))}).join('')});
+$('quilt').innerHTML=months.map(m=>{
+  const [y,mo]=m.split('-').map(Number),log=S.prompt_log_before_first_record[m];
+  if(!recorded(m))return `<div class="patch none"><b>${M[mo-1]}</b><p>${log?log+' typed prompts, no full sessions':'No record'}</p></div>`;
+  const off=(new Date(y,mo-1,1).getDay()+6)%7,len=new Date(y,mo,0).getDate();let s='';
+  for(let d=1;d<=len;d++){const id=m+'-'+pad(d),p=off+d-1,x=p%7*15+7.5,yy=(p/7|0)*15+7.5;
+    if(id<S.first_record||id>S.period[1])continue;
+    s+=S.days[id]?`<g class="day" style="animation-delay:${k++*12}ms">${mark1(x,yy,size(S.day_hours[id]||0),red.has(id))}</g>`:`<circle class="dot" cx="${x}" cy="${yy}" r="1"/>`;
+    s+=`<rect class="hit" data-d="${id}" x="${x-7.5}" y="${yy-7.5}" width="15" height="15"/>`}
+  const v=S.months[m]||{days:0};
+  return `<div class="patch"><b>${M[mo-1]}<span>${v.days} days</span></b><svg viewBox="0 0 105 90" role="img" aria-label="${M[mo-1]}: ${v.days} days with Claude">${s}</svg></div>`}).join('');
+const ic=(r,c)=>`<svg viewBox="0 0 16 16" aria-hidden="true">${mark1(8,8.5,r,c)}</svg>`;
+$('key').innerHTML=`<span>${ic(2.1,'')}Under half an hour</span><span>${ic(3.2,'')}Half an hour or more</span><span>${ic(4.6,'')}Two hours or more</span><span>${ic(6,'')}Four hours or more</span>`+(best.length?`<span>${ic(5,' run')}Longest run, ${best.length} days</span>`:'')+(months.some(m=>!recorded(m))?'<span>Striped months: no record, not no work</span>':'');
+setTimeout(()=>document.body.classList.add('sewn'),k*12+500); // a throttled tab must not leave half-hung ornaments
+// Shorter periods: fewer patches at a normal size, and no month chart for a single month.
+if(months.length<6){$('quilt').style.setProperty('--n',months.length);document.querySelector('.cal').classList.add('few')}
+const tip=$('tip');
+$('quilt').addEventListener('pointerover',e=>{const d=e.target.dataset?.d;if(!d){tip.style.opacity=0;return}
+  const c=S.days[d],h=S.day_hours[d]||0;tip.textContent=day(d)+': '+(c?`${c} message${c>1?'s':''}, about ${h<.5?Math.round(h*60)+' min':h.toFixed(1)+' h'}`:'no messages');
+  const b=e.target.getBoundingClientRect();tip.style.opacity=1;tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,b.left+b.width/2-tip.offsetWidth/2))+'px';tip.style.top=(b.top>60?b.top-tip.offsetHeight-6:b.bottom+6)+'px'});
+$('quilt').addEventListener('pointerleave',()=>tip.style.opacity=0);addEventListener('scroll',()=>tip.style.opacity=0,{passive:true});
+$('nums').innerHTML=[['~'+hrs(S.hours.mid),'hours with Claude',`Estimate: ${S.hours.low} to ${S.hours.high}`],[n(S.active_days),'days with Claude','Counted, since '+day(S.first_record)],[n(S.prompts),'messages you sent','Counted, automatic ones removed'],[n(S.sessions),'sessions','Counted, all folders'],[mil(S.tokens.output),'tokens Claude wrote','Counted, a measure of volume only']].map(([a,b,c])=>`<div><strong>${a}</strong><span>${b}</span><em>${c}</em></div>`).join('');
+
+// Trend
+const ms={hours:['Hours',hrs,'Estimated from pauses between messages.'],prompts:['Messages',v=>n(v),'Counted. Automatic messages are removed.'],output:['Tokens',v=>v<1e6?'<1':n(v/1e6),'Millions of tokens Claude wrote, helper agents included. More tokens is not more value.']};
+$('trendh').textContent=T.trend||'Month by month';$('clockh').textContent=T.rhythm||'When you work';
+const trend=k=>{const top=Math.max(...Object.values(S.months).map(v=>v[k]))||1;
+  $('tabs').innerHTML=Object.entries(ms).map(([i,[l]])=>`<button type="button" id="tab-${i}" data-k="${i}" aria-pressed="${i===k}">${l}</button>`).join('');
+  $('cols').innerHTML=months.map(m=>{const v=S.months[m]?.[k]||0,no=!recorded(m);return `<div${no?' class="no"':''}><i style="height:${v/top*86}%"><u>${esc(ms[k][1](v))}</u></i>${M[m.slice(5)-1]}</div>`}).join('');
+  $('trendn').textContent=ms[k][2]+(months.some(m=>!recorded(m))?' Striped months have no record.':'')+(S.first_record.slice(8)>'01'?` ${M[S.first_record.slice(5,7)-1]} is partial.`:'')};
+trend('hours');$('cols').style.gridTemplateColumns=`repeat(${Math.max(3,months.length)},minmax(0,1fr))`;if(months.length<2)$('cols').parentElement.hidden=true;$('tabs').addEventListener('click',e=>{const k=e.target.dataset.k;if(k){trend(k);$('tab-'+k).focus()}});
+$('table').innerHTML='<tr><th>Month<th>Days<th>Hours<th>Messages<th>Tokens</tr>'+months.map(m=>{const v=S.months[m];return `<tr><td>${M[m.slice(5)-1]}</td>`+(recorded(m)?v?`<td>${v.days}<td>~${n(v.hours)}<td>${n(v.prompts)}<td>${mil(v.output)}`:'<td>0<td>0<td>0<td>0':'<td colspan=4>No record')+'</tr>'}).join('');
+
+// Clock
+const clock=$('clock'),draw=()=>{const w=clock.clientWidth,l=40,c=(w-l)/24,r=Math.max(26,c),top=Math.max(...S.clock.flat())||1;clock.setAttribute('viewBox',`0 0 ${w} ${r*7+30}`);
+  clock.innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d,i)=>`<text x="0" y="${r*i+r/2+5}">${d}</text>`+S.clock[i].map((v,h)=>v?`<circle cx="${l+c*h+c/2}" cy="${r*i+r/2}" r="${Math.max(1.2,Math.sqrt(v/top)*Math.min(c,r)/1.9)}"><title>${d} ${h}:00, ${v} messages</title></circle>`:'').join('')).join('')+[0,6,12,18].map(h=>`<text x="${l+c*h}" y="${r*7+22}">${h}:00</text>`).join('')};
+const ro=new ResizeObserver(draw);ro.observe(clock);
+
+// Word cloud in the shape of a tree, and the kinds of request
+if(S.prompt_words?.length>=25){
+$('wordh').textContent=T.words||'The words you used most';
+const kt=S.prompt_kinds[0][1]||1;$('kinds').innerHTML=S.prompt_kinds.map(([k,v])=>`<li><div class="t"><span>${esc(k)}</span><span>${Math.round(v/S.prompt_counted*100)}%</span></div><i style="width:${v/kt*100}%"></i></li>`).join('');
+$('wordn').textContent='Share of your messages, sorted by matching words, so it is approximate. One message can be of several kinds. Links, file names and very common words are left out.';
+$('wtable').innerHTML='<tr><th>Word<th>Messages</tr>'+S.prompt_words.slice(0,30).map(([w,v])=>`<tr><td>${esc(w)}<td>${n(v)}</tr>`).join('');
+const tree=$('tree'),pen=document.createElement('canvas').getContext('2d');let last=0;
+const grow=()=>{const W=tree.clientWidth;if(!W||W===last)return;last=W;const small=W<460,list=S.prompt_words.slice(0,small?44:70),hi=Math.sqrt(list[0][1]),lo=Math.sqrt(list.at(-1)[1]),min=small?14:15,max=small?38:62;
+  const items=list.map(([w,v,ask])=>{const s=min+(max-min)*((Math.sqrt(v)-lo)/(hi-lo||1))**1.25;pen.font=`600 ${s}px Gabarito, sans-serif`;return {w,v,ask,s,b:pen.measureText(w).width+(small?7:10),h:s*1.02}});
+  // Each word takes the first free place on a spiral inside the triangle. The tree grows until all of them fit.
+  for(let H=W*.75;H<W*3;H*=1.06){const put=[];
+    const ok=items.every(o=>{for(let a=0;a<260;a+=.13){const x=a*W/560*Math.cos(a),y=H*.66+a*H/420*Math.sin(a),t=y-o.h/2;
+      if(t<0||y+o.h/2>H||Math.abs(x)+o.b/2>t/H*W/2+(small?16:22))continue;
+      if(put.every(p=>Math.abs(p.x-x)>(p.b+o.b)/2||Math.abs(p.y-y)>(p.h+o.h)/2)){put.push({...o,x,y});return true}}return false});
+    if(!ok)continue;
+    const up=50-Math.min(...put.map(o=>o.y-o.h/2)),X=W/2;tree.setAttribute('viewBox',`0 0 ${W} ${H+up+52}`);
+    tree.innerHTML=star(X,24,22)+put.map(o=>`<text${o.ask?' class="ask"':''} x="${(X+o.x).toFixed(1)}" y="${(up+o.y+o.s*.32).toFixed(1)}" font-size="${o.s.toFixed(1)}">${esc(o.w)}<title>${esc(o.w)}: ${n(o.v)} messages</title></text>`).join('')+`<rect x="${X-W*.045}" y="${H+up+8}" width="${W*.09}" height="40" rx="5" fill="var(--gold)"/>`;return}};
+new ResizeObserver(grow).observe(tree);document.fonts?.load('600 20px Gabarito').then(()=>{last=0;grow()});
+}else $('words').remove();
+
+// Themes, each with one screenshot per session
+const pics=[];
+const all=T.themes.reduce((a,t)=>a+t.prompts,0)||1,tm=Math.max(...T.themes.map(t=>t.prompts));
+$('themes').innerHTML=T.themes.map(t=>`<li><div class="t"><span>${esc(t.name)}</span><span>${Math.round(t.prompts/all*100)}%</span></div><i style="width:${t.prompts/tm*100}%"></i>${t.note?`<p>${esc(t.note)}</p>`:''}${t.shots.length?`<div class="strip" role="group" aria-label="Screenshots: ${esc(t.name)}">${t.shots.map(x=>`<button type="button" data-shot="${pics.push(x)-1}"><img src="${esc(x.file)}" alt="" loading="lazy" decoding="async"><span><b>${esc(x.caption)}</b>${day(x.date)}</span></button>`).join('')}</div>`:''}</li>`).join('');
+if(pics.length)$('shotn').textContent='Each picture comes from a different session. Select one to see it larger.';
+const big=$('big');let at=0;const show=i=>{at=(i+pics.length)%pics.length;const x=pics[at];$('bigi').src=x.file;$('bigi').alt='Screenshot: '+x.caption;$('bigt').textContent=x.caption+', '+day(x.date);document.querySelector('.pic').scrollTop=0};
+$('themes').addEventListener('click',e=>{const b=e.target.closest('[data-shot]');if(b){show(+b.dataset.shot);big.showModal()}});
+$('prev').onclick=()=>show(at-1);$('next').onclick=()=>show(at+1);$('shut').onclick=()=>big.close();big.addEventListener('click',e=>{if(e.target===big)big.close()});
+big.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(at-1);if(e.key==='ArrowRight')show(at+1)});
+
+// Work items
+const mark=c=>c==='checked'?'<span class="mark"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 7.5l3.4 3.4L12 3.6"/></svg>Checked at the source</span>':'<span class="mark read">From the record only</span>';
+const ev=x=>`<ul class="ev">${x.evidence.map(e=>`<li>${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.label)}</a>`:esc(e.label)}, ${day(e.date)}</li>`).join('')}</ul>`;
+const list=(id,a,f)=>$(id).innerHTML=a.map(f).join('')||'<li>Nothing here.</li>';
+$('donen').textContent=`${T.done.length} finished. Checked where the work lives: ${T.done.filter(x=>x.check==='checked').length}.`;
+list('done',T.done,x=>`<li><h3>${esc(x.title)}</h3><p>${esc(x.what)}</p>${mark(x.check)}${ev(x)}</li>`);
+list('didnt',T.didnt,x=>`<li><h3>${esc(x.title)}</h3><p>${esc(x.happened)}</p><dl><div><dt>What it taught</dt><dd>${esc(x.learned)}</dd></div></dl>${mark(x.check)}${ev(x)}</li>`);
+const open=T.open.map((x,i)=>({...x,i})),act=open.filter(x=>x.state==='active'),picks=['Keep going','Let it go','Already done'];
+$('actn').textContent='These moved in the last weeks. Each one has a next step you can hand back to Claude.';
+const row=x=>`<li><h3>${esc(x.title)}</h3><dl><div><dt>Last seen ${day(x.last)}</dt><dd>${esc(x.where)}</dd></div><div><dt>Next step</dt><dd>${esc(x.next)}</dd></div></dl>${mark(x.check)}${ev(x)}<fieldset><legend>Your call</legend>${picks.map((p,j)=>`<label class="pick"><input type="radio" id="call-${x.i}-${j}" name="call-${x.i}" value="${p}">${p}</label>`).join('')}</fieldset><button type="button" class="btn" data-r="${x.i}">Copy prompt to resume</button></li>`;
+list('active',act,row);list('quiet',open.filter(x=>x.state==='quiet'),row);
+// Leave out empty lists, then keep the background bands alternating.
+for(const i of ['done','didnt','active','quiet'])if(!$(i).querySelector('h3'))$(i).closest('.band').remove();
+document.querySelectorAll('main>.band').forEach((b,i)=>b.classList.toggle('tint',i%2===1));
+const Q=T.questions;
+$('ask').innerHTML=Q.map((q,i)=>`<label>${esc(q)}<textarea id="q-${i}"></textarea></label>`).join('')+'<button type="button" class="btn main" id="copy">Copy my reflection</button>';
+
+// Limits and sources
+$('cav').innerHTML=T.caveats.map(c=>`<li><span class="eff">${esc({'Too low':'Makes your work look smaller','Too high':'Makes your work look bigger','Handled':'Already corrected'}[c.effect]||'Could go either way')}</span><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></li>`).join('');
+$('src').innerHTML='<li><h3>What was looked at</h3></li>'+T.sources.map(s=>`<li><strong>${esc(s.name)}</strong><p>${esc(s.text)}</p></li>`).join('');
+
+// Answers: kept in this browser, and handed over when a new version loads
+const key='lookback-'+S.period.join('_'),fields=()=>[...document.querySelectorAll('textarea,.pick input')];
+const get=()=>Object.fromEntries(fields().filter(e=>e.type==='radio'?e.checked:e.value).map(e=>e.type==='radio'?[e.name,e.value]:[e.id,e.value]));
+const put=o=>fields().forEach(e=>{if(e.type==='radio')e.checked=o[e.name]===e.value;else if(o[e.id])e.value=o[e.id]});
+let saved={};try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}put(saved);
+const hot=window.claude?.hot;hot?.snapshot?.(get);hot?.ready?.(d=>{if(d&&Object.keys(d).length)put(d)});
+document.addEventListener('input',()=>{try{localStorage.setItem(key,JSON.stringify(get()))}catch{}});
+const copy=async(b,t)=>{const was=b.dataset.was??=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}$('say').textContent=b.textContent;setTimeout(()=>b.textContent=was,1800)};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.r)copy(b,T.open[b.dataset.r].resume);
+  if(b?.id==='copy'){const a=get();copy(b,[T.title,...Q.map((q,i)=>q+'\n'+(a['q-'+i]||'(no answer yet)')),'My calls\n'+T.open.map((x,i)=>`${x.title}: ${a['call-'+i]||'not decided'}`).join('\n')].join('\n\n'))}});
+}
+</script></body></html>

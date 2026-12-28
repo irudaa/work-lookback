@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Join stats.json (counted) and story.json (interpreted) into one page.
+
+  build.py DIR          reads DIR/stats.json and DIR/story.json, writes DIR/index.html
+  build.py --selftest
+
+Refuses to build when a work item has no evidence, or cites a session that does not exist.
+"""
+import base64, json, os, sys
+from datetime import date
+
+TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "page.html")
+
+
+def check(stats, story, folder="."):
+    """Return the page data, or raise ValueError listing every problem."""
+    bad, known = [], {s["id"]: s for s in stats["session_list"]}
+
+    def session(ref, where):
+        hits = [s for i, s in known.items() if len(ref) >= 8 and i.startswith(ref)]
+        if len(hits) != 1:
+            bad.append(f"{where}: session '{ref}' matches {len(hits)} real sessions")
+            return None
+        return hits[0]
+
+    def evidence(item, where):
+        out = []
+        for e in item.get("evidence") or []:
+            if "session" in e:
+                s = session(e["session"], where)
+                if s:
+                    out.append({"label": f"Session: {s['title']}", "date": s["last"]})
+            elif e.get("path") and e.get("label") and e.get("date"):
+                out.append({"label": f"{e['label']} ({e['path']})", "date": e["date"]})
+            elif "log" in e:  # a date in the typed prompt log
+                if e["log"][:7] in stats["prompt_log_before_first_record"]:
+                    out.append({"label": "Typed prompt log", "date": e["log"]})
+                else:
+                    bad.append(f"{where}: the prompt log has nothing in {e['log'][:7]}")
+            elif str(e.get("url", "")).startswith("https://") and e.get("label") and e.get("date"):
+                out.append({k: e[k] for k in ("url", "label", "date")})
+            else:
+                bad.append(f"{where}: evidence needs a session id, a prompt log date, or an https url or path with label and date")
+        if not out:
+            bad.append(f"{where}: no evidence, so it cannot go on the page")
+        if item.get("check") not in ("checked", "read"):
+            bad.append(f"{where}: check must be 'checked' (looked at the thing itself) or 'read' (sessions only)")
+        elif item["check"] == "checked" and not any("url" in e or "path" in e for e in item.get("evidence") or []):
+            bad.append(f"{where}: 'checked' needs a link or folder for the thing that was looked at")
+        return out
+
+    need = {"done": ("title", "what"), "didnt": ("title", "happened", "learned"), "open": ("title", "last", "where", "next", "resume")}
+    for group, fields in need.items():
+        for item in story.get(group, []):
+            where = f"{group} / {item.get('title', '?')}"
+            bad += [f"{where}: missing '{f}'" for f in fields if not item.get(f)]
+            if group == "open" and item.get("state") not in ("active", "quiet"):
+                bad.append(f"{where}: state must be active or quiet")
+            item["evidence"] = evidence(item, where)
+
+    used, themes = set(), []
+    for t in story.get("themes", []):
+        rows = [s for s in (session(r, f"theme {t['name']}") for r in t["sessions"]) if s]
+        twice = used & {s["id"] for s in rows}
+        if twice:
+            bad.append(f"theme {t['name']}: sessions already in another theme: {sorted(twice)}")
+        used |= {s["id"] for s in rows}
+        shots = []
+        for x in t.get("shots", []):
+            s = session(x["session"], f"screenshot in {t['name']}")
+            if s and s not in rows:
+                bad.append(f"theme {t['name']}: screenshot from a session in another theme: {x['session']}")
+            if not x["file"].startswith("shots/") or not os.path.isfile(f"{folder}/{x['file']}"):
+                bad.append(f"theme {t['name']}: {x['file']} is not a file in shots/")
+            if not x.get("caption") or not x.get("date"):
+                bad.append(f"theme {t['name']}: {x['file']} needs a caption and a date")
+            shots.append({k: x.get(k) for k in ("file", "caption", "date")})
+        themes.append({"name": t["name"], "note": t.get("note", ""), "shots": shots, "sessions": len(rows), "prompts": sum(s["prompts"] for s in rows)})
+    rest = [s for i, s in known.items() if i not in used]
+    if rest:
+        themes.append({"name": "Everything else", "note": "", "shots": [], "sessions": len(rest), "prompts": sum(s["prompts"] for s in rest)})
+    if any(t["shots"] for t in themes) and not story.get("shots_checked"):
+        bad.append("shots_checked: say how each screenshot was checked for names, emails, customers and keys, or remove the shots")
+    if bad:
+        raise ValueError("\n".join(bad))
+
+    keep = ("period", "first_record", "generated", "sessions", "prompts", "active_days", "longest_streak", "hours", "scheduled_runs",
+            "tokens", "months", "days", "day_hours", "clock", "prompt_log_before_first_record", "prompt_words", "prompt_kinds", "prompt_counted")
+    return {"stats": {k: stats[k] for k in keep if k in stats}, "story": {**story, "themes": themes, "caveats": caveats(stats) + story.get("caveats", [])}}
+
+
+def caveats(s):
+    """Limits that are always true of these numbers; story.json adds the ones special to this person."""
+    h, t = s["hours"], s["tokens"]
+    first = date.fromisoformat(s["first_record"])
+    out = []
+    if s["first_record"] > s["period"][0]:
+        out.append({"title": f"Records start on {first.day} {first:%B}", "effect": "Too low",
+                    "text": "Full sessions before that are not on this computer. Empty days before then and striped months mean no record, not no work."})
+    out += [
+        {"title": "Hours are an estimate", "effect": "Unsure",
+         "text": f"They add up the pauses between your messages and skip long breaks. Skipping breaks over 15 minutes gives {h['low']} hours; over an hour gives {h['high']}. "
+                 "Work done away from Claude is not in there at all."},
+        {"title": "One computer, Claude Code only", "effect": "Too low",
+         "text": "Claude chat, other computers and cloud sessions are not counted. Neither is time in meetings, design tools or email."},
+        {"title": "Tokens are not effort", "effect": "Too high",
+         "text": f"Claude wrote {t.get('output', 0) / 1e6:.1f} million tokens, and that is the figure shown. It also reread {t.get('cache_read', 0) / 1e9:.1f} billion from cache, "
+                 "which grows with long sessions and says little about output. Helper agents are included."},
+        {"title": "Automatic runs are left out", "effect": "Handled",
+         "text": f"{s['scheduled_runs']} scheduled runs started by themselves. They are not in your messages, days or hours, but their tokens are in the token count."},
+        {"title": "Wins and setbacks are a reading", "effect": "Unsure",
+         "text": "Claude sorted the work. Items marked Checked were looked up where the work lives. The others rest on what was said in sessions, so correct them."},
+    ]
+    drop = {"Tokens are not effort": not t.get("output"), "Automatic runs are left out": not s["scheduled_runs"]}
+    return [c for c in out if not drop.get(c["title"])]
+
+
+def build(folder):
+    with open(f"{folder}/stats.json", encoding="utf-8") as f:
+        stats = json.load(f)
+    with open(f"{folder}/story.json", encoding="utf-8") as f:
+        story = json.load(f)
+    page_data = check(stats, story, folder)
+    for t in page_data["story"]["themes"]:
+        for x in t["shots"]:  # inside the page, so it stays one file
+            kind = {"png": "png", "jpg": "jpeg", "webp": "webp"}[x["file"].rsplit(".", 1)[1]]
+            with open(f"{folder}/{x['file']}", "rb") as f:
+                x["file"] = f"data:image/{kind};base64," + base64.b64encode(f.read()).decode()
+    data = json.dumps(page_data, ensure_ascii=False).replace("<", "\\u003c")
+    with open(TEMPLATE, encoding="utf-8") as f:
+        page = f.read()
+    assert page.count("/*DATA*/") == 1
+    with open(f"{folder}/index.html", "w", encoding="utf-8") as f:
+        f.write(page.replace("/*DATA*/", data))
+    print(f"{folder}/index.html")
+
+
+def selftest():
+    stats = {"session_list": [{"id": "abcdefgh-1", "title": "T", "last": "2026-01-02", "prompts": 3}], "hours": {"low": 1, "mid": 2, "high": 3}, "tokens": {},
+             "first_record": "2026-01-01", "period": ["2026-01-01", "2026-12-31"], "scheduled_runs": 0}
+    stats.update({k: 0 for k in ("generated", "sessions", "prompts", "active_days", "longest_streak", "months", "days", "day_hours", "clock")}, prompt_log_before_first_record={"2026-01": 2})
+    item = lambda **k: {"title": "x", "what": "y", "check": "read", "evidence": [{"session": "abcdefgh"}], **k}
+    assert check(stats, {"done": [item()]})["story"]["done"][0]["evidence"][0]["date"] == "2026-01-02"
+    for wrong in (item(evidence=[]), item(evidence=[{"session": "made-up-id"}]), item(evidence=[{"log": "2026-02-01"}]), item(check="checked"), item(check="sure"),
+                  item(evidence=[{"url": "javascript:x", "label": "a", "date": "b"}])):
+        try:
+            check(stats, {"done": [wrong]})
+        except ValueError:
+            continue
+        raise AssertionError(f"accepted {wrong}")
+    theme = {"name": "a", "sessions": ["abcdefgh"], "shots": [{"session": "abcdefgh", "file": "shots/missing.webp", "caption": "c", "date": "2026-01-02"}]}
+    try:
+        check(stats, {"themes": [theme]})
+        raise AssertionError("accepted a missing screenshot")
+    except ValueError:
+        pass
+    print("ok")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--selftest"]:
+        selftest()
+    elif len(sys.argv) == 2:
+        try:
+            build(os.path.expanduser(sys.argv[1]))
+        except ValueError as e:
+            sys.exit(f"Not built. Fix these in story.json:\n{e}")
+    else:
+        sys.exit(__doc__)
