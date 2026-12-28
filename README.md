@@ -2,6 +2,8 @@
 
 A skill for Claude Code and Claude chat that turns your own sessions into a private year in review: how your months went, what you finished, what didn't work, what is still open, and a prompt to pick each thing up again. Every item shows its evidence, and the page says what could mislead you.
 
+**This is an early version.** Few people have tried it, so expect rough edges.
+
 It is for your own reflection. It does not measure performance, and nobody should ask you for your page.
 
 ![The top of an example page: a calendar with a cross for every day worked, and totals for hours, days, messages, sessions and tokens](docs/page.png)
@@ -48,7 +50,7 @@ claude plugin marketplace add irudaa/work-lookback
 claude plugin install work-lookback@irudaa
 ```
 
-While this repository is private, you need to be invited to it and signed in to GitHub on your computer. If you were sent a `work-lookback.skill` file instead, it is a zip file: unzip it into `~/.claude/skills/`.
+You can also unzip `work-lookback.zip` from [Releases](https://github.com/irudaa/work-lookback/releases) into `~/.claude/skills/`.
 
 ### 2. Ask for your page
 
@@ -89,10 +91,10 @@ Claude Code deletes old sessions after a while. Run this every month or quarter 
 - The format of chat exports is not documented. This was built from public descriptions and tested with a made-up export, not yet a real one.
 - Tested on a Mac. Windows support is new and has not been tried on a real Windows computer.
 
-## If you are trying the pilot
+## Tell me how it went
 
-Please tell the person who sent you this:
+[Open an issue](https://github.com/irudaa/work-lookback/issues) if something was wrong, missing or uncomfortable, or if you got stuck. Issues are public, so leave out your page, your export and any names.
 
-1. What was wrong or missing on your page?
-2. Did anything feel uncomfortable?
-3. Where did you get stuck?
+## Licence
+
+[MIT](LICENSE). This is a personal project, not made or endorsed by Anthropic.
