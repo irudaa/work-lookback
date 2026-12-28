@@ -1,6 +1,6 @@
 ---
 name: work-lookback
-description: Look back over everything someone did with Claude Code across all folders, plus their Figma, Miro and GitHub work, and turn it into an engaging private "year in review" page with trends, hours, tokens, achievements, setbacks, ongoing and unfinished work, and prompts to resume each thread. Use for a wrap-up, wrapped, retrospective, look back, reflection, self-review or brag document, and for questions like "what did I do this year / quarter / month", "what did I leave unfinished", "where did I stop" or "help me pick up my old work", even if the person never says "skill" and even inside one specific repository.
+description: Look back over everything someone did with Claude Code across all folders or in Claude chat, plus their Figma, Miro and GitHub work, and turn it into an engaging private "year in review" page with trends, hours, tokens, achievements, setbacks, ongoing and unfinished work, and prompts to resume each thread. Use for a wrap-up, wrapped, retrospective, look back, reflection, self-review or brag document, and for questions like "what did I do this year / quarter / month", "what did I leave unfinished", "where did I stop" or "help me pick up my old work", even if the person never says "skill" and even inside one specific repository.
 ---
 
 # Work lookback
@@ -9,13 +9,29 @@ Help someone see their own work clearly enough to celebrate it, learn from it, a
 
 This is for the person themselves. Never build a page about someone else, compare people, or present hours and message counts as performance. If a manager asks for a team version, explain that the numbers can't carry that.
 
-Needs Claude Code on the computer where the work happened. Claude chat can't read the local session files, so say that if asked.
+Where you are running decides what you can count:
+
+| Running in | Counts | Can't see |
+|---|---|---|
+| Claude Code, on the person's computer | Every session on that computer. Chat too, if they give you an export | Other computers, cloud sessions |
+| Claude chat (claude.ai) | Their chat export | Claude Code, unless they upload `stats.json` and `digest.md` made there. Then use those files instead of step 2 |
+
+### In Claude chat
+
+You can't count without the export, so ask for it first and wait:
+
+1. Settings > Privacy > Export data, on the web or desktop app. The link comes by email and expires after 24 hours.
+2. Upload every file from it here. If chat refuses a zip, unzip it and upload each `conversations.json`.
+
+On Team and Enterprise plans an owner has to allow this (Organization settings > Data and privacy), and it is off by default. If they can't get an export, offer a written look back from past-chat search instead. Search returns matches, not everything, so give no totals, hours or trends, and don't build the page.
+
+Also ask for their time zone, because the sandbox runs on its own. Skip local folders, `gh` and screenshots, which need their computer. Connectors work if they have them on.
 
 ## 1. Scope
 
 Default: 1 January to today, all folders on this computer, whatever folder you are in. Don't narrow to the current repository unless asked. Ask at most one question, and only if the period is unclear.
 
-Work in a folder that lasts, outside any repository: `~/work-lookback/<period>/`, called DIR below.
+Work in a folder that lasts, outside any repository: `~/work-lookback/<period>/`, called DIR below. In chat, use the folder for files you hand over, and give them `stats.json` and `story.json` as well as the page, because the sandbox is not kept.
 
 ## 2. Count
 
@@ -24,6 +40,14 @@ On Windows, use `python` instead of `python3`.
 ```bash
 python3 <skill>/scripts/collect.py --from 2026-01-01 --to 2026-12-31 --out DIR
 ```
+
+For a chat export, add `--chat <file>` once per file, and in Claude chat add `--tz Europe/Paris` with their own zone:
+
+```bash
+python3 <skill>/scripts/collect.py --from 2026-01-01 --to 2026-12-31 --chat export.zip --tz Europe/Paris --out DIR
+```
+
+Exports have no token counts, so the page leaves tokens out. Don't estimate them. If the export can't be read, say so and stop; the format isn't documented and may have changed.
 
 It writes `stats.json` (numbers, session list, linked Figma and Miro files) and `digest.md` (per session: title, dates, first and last messages, final reply, links). It also counts the words and kinds of request in their own messages (`prompt_words`, `prompt_kinds`). Look through the words for names of people or customers and delete those rows. Use these numbers as they are. Don't recount by hand: forks, subagents and scheduled runs repeat messages, and simple counts come out several times too high.
 
@@ -102,11 +126,11 @@ Then write in `story.json` how you checked them: `"shots_checked": "Looked at ea
 python3 <skill>/scripts/build.py DIR
 ```
 
-The page has a Christmas look: a pine garland, and a cross for every day worked, and a tree made of their most used words. For another season or occasion, change the colours and the garland in `assets/page.html`, and keep the structure and the labels.
+The page has a switch at the top right: Christmas, New Year and Dark mode. It opens in Christmas, or in Dark mode for people whose screen is set to dark. To open in New Year, put `"look": "ny"` in `story.json`. For another occasion, add a look in `assets/page.html`, and keep the structure and the labels.
 
 The build stops if an item has no evidence, cites a session that doesn't exist, or says `checked` without a link or folder. Fix the item or remove it; don't loosen the check.
 
-Open the page once at desktop and phone width. Then publish `DIR/index.html` as a private artifact, reading the artifact guide first. If artifacts aren't available, open the file in a browser. The page names real projects and links to internal files, so tell the person it is private and to check every line before showing it to anyone, and never to post it publicly.
+Open the page once at desktop and phone width. Then publish `DIR/index.html` as a private artifact, reading the artifact guide first. In Claude chat, show the finished `index.html` as an artifact, or give it as a file to open in a browser if that isn't possible. Don't rewrite the page by hand to make it fit. The page names real projects and links to internal files, so tell the person it is private and to check every line before showing it to anyone, and never to post it publicly.
 
 ## 8. Hand over
 

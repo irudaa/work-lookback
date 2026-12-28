@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
-"""Count a period of Claude Code work across EVERY folder on this machine.
+"""Count a period of work with Claude: every Claude Code folder on this machine, a Claude chat export, or both.
 
   collect.py --from 2026-01-01 --to 2026-12-31 --out DIR
+  collect.py --chat EXPORT.zip --tz Europe/Paris --out DIR     (add --chat again for each part)
   collect.py --selftest
 
 Writes DIR/stats.json (numbers for the page) and DIR/digest.md (what each
 session was about, for Claude to read). Reads transcripts only; sends nothing.
 """
-import argparse, glob, json, os, re, sys, tempfile
+import argparse, glob, json, os, re, sys, tempfile, time, zipfile
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
+from itertools import chain
 from multiprocessing import Pool
 from urllib.parse import unquote
+from zoneinfo import ZoneInfo
 
-import words
+import chats, words
 
 HOME = os.path.expanduser("~")
 GAPS = (15, 30, 60)  # minutes; the middle one is the headline, the others give the range
@@ -141,13 +144,16 @@ def app_titles():
     return found
 
 
-def collect(root, start, end):
+def collect(root, start, end, exports=()):
     files = sorted(glob.glob(glob.escape(root) + "/**/*.jsonl", recursive=True), key=os.path.getsize, reverse=True)
-    if not files:
-        sys.exit(f"No transcripts found in {root}")
+    if not files and not exports:
+        sys.exit(f"No Claude Code sessions in {root}. In Claude chat, pass the data export with --chat.")
     human, usage, sched, prs, titles, last, links, bad = {}, {}, {}, {}, {}, {}, {}, 0
-    with Pool(max(1, min(6, (os.cpu_count() or 2) - 2))) as pool:
-        for r in pool.imap_unordered(read_file, files):
+    chat = chats.read(exports, clean, LINK)
+    if exports and not chat["human"]:
+        sys.exit("No conversations found in the export. It should contain a conversations.json.")
+    with Pool(max(1, min(6, (os.cpu_count() or 2) - 2, len(files)))) as pool:
+        for r in chain([chat], pool.imap_unordered(read_file, files)):
             # Forked and resumed sessions copy old lines, so everything is keyed by its own id.
             for u in r["human"]:
                 human.setdefault(u[0], u)
@@ -171,7 +177,7 @@ def collect(root, start, end):
     H = sorted((local(h[1]), h) for h in human.values() if inside(h[1]))
     U = [u for u in usage.values() if inside(u[0])]
     if not H and not U:
-        sys.exit(f"No Claude Code activity between {start} and {end}")
+        sys.exit(f"Nothing between {start} and {end}")
     times = [t for t, _ in H]
     minutes = {g: active_minutes(times, g) for g in GAPS}
     mid = minutes[GAPS[1]]
@@ -209,17 +215,20 @@ def collect(root, start, end):
     for d in sorted(date.fromisoformat(x) for x in days):
         run = run + 1 if prev and d - prev == timedelta(1) else 1
         best, prev = max(best, run), d
-    cover = min([t for t in times] + [local(u[0]) for u in U]).date()
+    cover = min(times + [local(u[0]) for u in U]).date()
+    code = [t for t, h in H if h[2] not in chat["title"]] + [local(u[0]) for u in U]
+    code_from = min(code).date() if code else None
+    sources = (["code"] if code else []) + (["chat"] if any(h[2] in chat["title"] for _, h in H) else [])
     boards = defaultdict(lambda: {"names": Counter(), "sessions": set(), "dates": set()})
     for ((tool, key), sid, day), names in links.items():
         if start.isoformat() <= day <= end.isoformat() and sid in sessions and sid != os.environ.get("CLAUDE_CODE_SESSION_ID"):  # not the look-back itself
             b = boards[(tool, key)]
             b["names"].update(names); b["sessions"].add(sid); b["dates"].add(day)
     named = lambda c: next((n for n, _ in c.most_common() if n), "")
-    early = [(t, x) for t, x in prompt_log(root) if start <= t.date() <= end and t.date() < cover]
+    early = [(t, x) for t, x in prompt_log(root) if start <= t.date() <= end and t.date() < (code_from or date.min)]
     pr_in = {u: v for u, v in prs.items() if v[1] and inside(v[1])}
     stats = {
-        "period": [start.isoformat(), end.isoformat()], "first_record": cover.isoformat(), "generated": date.today().isoformat(),
+        "period": [start.isoformat(), end.isoformat()], "sources": sources, "first_record": cover.isoformat(), "first_code_record": code_from and code_from.isoformat(), "generated": date.today().isoformat(),
         "sessions": len(sessions), "prompts": len(H), "active_days": len(days), "longest_streak": best,
         "hours": {k: round(h, 1) if h < 10 else round(h) for k, h in zip(("low", "mid", "high"), (sum(minutes[g].values()) / 60 for g in GAPS))},
         "scheduled_runs": sum(inside(s[1]) for s in sched.values()), "tokens": dict(tok), "prs_linked": len(pr_in), "unreadable_lines": bad,
@@ -268,6 +277,21 @@ def selftest():
             with open(f"{d}/{name}.jsonl", "w", encoding="utf-8") as f:
                 f.write("\n".join(json.dumps(x) for x in a))
         s, digest = collect(d, date(2026, 1, 1), date(2026, 12, 31))
+        talk = {"uuid": "c1c1c1c1-1", "name": "Trip", "chat_messages": [
+            {"uuid": "h1", "sender": "human", "created_at": "2026-02-01T09:00:00.123456Z", "text": "", "content": [{"type": "text", "text": "Plan a trip"}], "attachments": [{"extracted_content": "long file"}]},
+            {"uuid": "a1", "sender": "assistant", "created_at": "2026-02-01T09:00:30Z", "text": "Here is a plan"},
+            {"uuid": "h2", "sender": "human", "created_at": "2026-02-01T09:05:00Z", "text": "yes, go ahead"}]}
+        inner, outer = f"{d}/conversations-000.zip", f"{d}/export.zip"
+        with zipfile.ZipFile(inner, "w") as z:
+            z.writestr("conversations.json", json.dumps([talk]))
+        with zipfile.ZipFile(outer, "w") as z:  # split exports are zips, sometimes inside a zip
+            z.write(inner, "conversations-000.zip")
+            z.writestr("users.json", "[]")
+        both, _ = collect(d, date(2026, 1, 1), date(2026, 12, 31), [outer, inner])
+        only, text = collect(f"{d}/none", date(2026, 1, 1), date(2026, 12, 31), [outer])
+    assert (both["sources"], both["prompts"], both["sessions"], both["first_code_record"]) == (["code", "chat"], 5, 2, "2026-03-04"), both
+    assert (only["sources"], only["prompts"], only["tokens"], only["first_code_record"]) == (["chat"], 2, {}, None), only
+    assert "Trip" in text and "Here is a plan" in text and "long file" not in text
     assert (s["prompts"], s["sessions"], s["scheduled_runs"]) == (3, 1, 1), s
     assert s["tokens"]["output"] == 9, "streamed lines of one reply count once"
     assert sum(active_minutes([local(x["timestamp"]) for x in a[:3]], 30).values()) == 10, "long pause is skipped"
@@ -284,16 +308,27 @@ if __name__ == "__main__":
     p.add_argument("--from", dest="start", type=date.fromisoformat, default=date(y, 1, 1))
     p.add_argument("--to", dest="end", type=date.fromisoformat, default=date.today())
     p.add_argument("--root", default=os.path.join(os.environ.get("CLAUDE_CONFIG_DIR", f"{HOME}/.claude"), "projects"))
+    p.add_argument("--chat", action="append", default=[], metavar="EXPORT", help="Claude chat export: zip, folder or conversations.json")
+    p.add_argument("--tz", help="time zone of the person, such as Europe/Paris, when this computer is not theirs")
     p.add_argument("--out")
     p.add_argument("--selftest", action="store_true")
     a = p.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to a smaller alphabet
+    if a.tz:
+        if not hasattr(time, "tzset"):
+            p.error("--tz does not work on Windows; the computer's own time zone is used")
+        try:
+            ZoneInfo(a.tz)
+        except (KeyError, ValueError):
+            p.error(f"unknown time zone {a.tz}")
+        os.environ["TZ"] = a.tz
+        time.tzset()
     if a.selftest:
         selftest()
     else:
         if not a.out:
             p.error("--out is required")
-        stats, digest = collect(a.root, a.start, a.end)
+        stats, digest = collect(a.root, a.start, a.end, [os.path.expanduser(c) for c in a.chat])
         a.out = os.path.expanduser(a.out)
         os.makedirs(a.out, exist_ok=True)
         with open(f"{a.out}/stats.json", "w", encoding="utf-8") as f:

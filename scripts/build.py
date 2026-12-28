@@ -84,28 +84,34 @@ def check(stats, story, folder="."):
     if bad:
         raise ValueError("\n".join(bad))
 
-    keep = ("period", "first_record", "generated", "sessions", "prompts", "active_days", "longest_streak", "hours", "scheduled_runs",
+    keep = ("sources", "period", "first_record", "generated", "sessions", "prompts", "active_days", "longest_streak", "hours", "scheduled_runs",
             "tokens", "months", "days", "day_hours", "clock", "prompt_log_before_first_record", "prompt_words", "prompt_kinds", "prompt_counted")
     return {"stats": {k: stats[k] for k in keep if k in stats}, "story": {**story, "themes": themes, "caveats": caveats(stats) + story.get("caveats", [])}}
 
 
 def caveats(s):
     """Limits that are always true of these numbers; story.json adds the ones special to this person."""
-    h, t = s["hours"], s["tokens"]
+    h, t, src = s["hours"], s["tokens"], s.get("sources", ["code"])
+    code, chat = "code" in src, "chat" in src
     first = date.fromisoformat(s["first_record"])
     out = []
     if s["first_record"] > s["period"][0]:
         out.append({"title": f"Records start on {first.day} {first:%B}", "effect": "Too low",
-                    "text": "Full sessions before that are not on this computer. Empty days before then and striped months mean no record, not no work."})
+                    "text": ("Full sessions before that are not on this computer. " if code else "The export has nothing before that. ") + "Empty days before then and striped months mean no record, not no work."})
+    if code and chat and s["first_code_record"] > s["first_record"]:
+        c = date.fromisoformat(s["first_code_record"])
+        out.append({"title": f"Claude Code records start on {c.day} {c:%B}", "effect": "Too low",
+                    "text": "Before that, only chat is counted. A rise around that date can mean more records, not more work."})
     out += [
         {"title": "Hours are an estimate", "effect": "Unsure",
          "text": f"They add up the pauses between your messages and skip long breaks. Skipping breaks over 15 minutes gives {h['low']} hours; over an hour gives {h['high']}. "
                  "Work done away from Claude is not in there at all."},
-        {"title": "One computer, Claude Code only", "effect": "Too low",
-         "text": "Claude chat, other computers and cloud sessions are not counted. Neither is time in meetings, design tools or email."},
+        {"title": "One computer and Claude chat" if code and chat else "One computer, Claude Code only" if code else "Claude chat only", "effect": "Too low",
+         "text": ("Other computers and cloud sessions are not counted. " if code and chat else "Claude chat, other computers and cloud sessions are not counted. " if code else "Claude Code is not counted. ")
+                 + ("Deleted and incognito chats are not in the export. " if chat else "") + "Time in meetings, design tools or email is not counted."},
         {"title": "Tokens are not effort", "effect": "Too high",
          "text": f"Claude wrote {t.get('output', 0) / 1e6:.1f} million tokens, and that is the figure shown. It also reread {t.get('cache_read', 0) / 1e9:.1f} billion from cache, "
-                 "which grows with long sessions and says little about output. Helper agents are included."},
+                 "which grows with long sessions and says little about output. Helper agents are included." + (" Chat exports have no token counts, so this is Claude Code only." if chat else "")},
         {"title": "Automatic runs are left out", "effect": "Handled",
          "text": f"{s['scheduled_runs']} scheduled runs started by themselves. They are not in your messages, days or hours, but their tokens are in the token count."},
         {"title": "Wins and setbacks are a reading", "effect": "Unsure",

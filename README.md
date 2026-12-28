@@ -1,6 +1,6 @@
 # Work lookback
 
-A Claude Code skill that turns your own sessions into a private year in review: how your months went, what you finished, what didn't work, what is still open, and a prompt to pick each thing up again. Every item shows its evidence, and the page says what could mislead you.
+A skill for Claude Code and Claude chat that turns your own sessions into a private year in review: how your months went, what you finished, what didn't work, what is still open, and a prompt to pick each thing up again. Every item shows its evidence, and the page says what could mislead you.
 
 It is for your own reflection. It does not measure performance, and nobody should ask you for your page.
 
@@ -8,11 +8,29 @@ It is for your own reflection. It does not measure performance, and nobody shoul
 
 ![A word cloud in the shape of a Christmas tree, next to bars showing the kinds of prompts sent](docs/word-tree.png)
 
-*Both pictures use made-up data.*
+![The same page in its New Year look, with fireworks](docs/new-year.png)
 
-## How to use it
+*All pictures use made-up data. A switch at the top right changes the page between Christmas, New Year and Dark mode.*
 
-You need [Claude Code](https://code.claude.com/docs) and Python 3.9 or newer.
+## Which one should you use?
+
+| | Claude Code | Claude chat |
+|---|---|---|
+| Counts | Every session on your computer | Every chat in your data export |
+| You need | Python 3.9 or newer | A data export, and code execution turned on |
+| Tokens and screenshots | Yes | No |
+| Work from the other one | Give it your chat export and it counts both | No |
+
+If you use both, run it in Claude Code with your chat export.
+
+## How to use it in Claude chat
+
+1. **Get your export.** On claude.ai, go to Settings > Privacy > Export data. The link comes by email and expires after 24 hours. On Team and Enterprise plans, an owner has to allow this first.
+2. **Add the skill.** Download `work-lookback.zip` from [Releases](https://github.com/irudaa/work-lookback/releases). On claude.ai, go to Customize > Skills > Add and upload it.
+3. **Ask for your page.** Start a chat, upload your export, and say "Look back over my year". If chat won't take the zip, unzip it and upload `conversations.json`.
+4. **Save the page.** Download it, because chat doesn't keep the working files.
+
+## How to use it in Claude Code
 
 ### 1. Install
 
@@ -56,7 +74,7 @@ Claude Code deletes old sessions after a while. Run this every month or quarter 
 
 ## What happens to your data
 
-- The scripts read your Claude Code session files on your computer and send nothing.
+- In Claude Code, the scripts read your session files on your computer and send nothing. In Claude chat, they run on the export you upload to that chat.
 - Claude then reads a summary of those sessions to write the page, like anything else you show it in a session.
 - The page is a private artifact on your Claude account. It names real projects, so read every line before you show it to anyone.
 - Screenshots are off unless you ask for them, because they can show names, emails or customers.
@@ -65,9 +83,10 @@ Claude Code deletes old sessions after a while. Run this every month or quarter 
 ## Known limits
 
 - Hours are estimated from the pauses between messages. Meetings, design tools and email are not counted.
-- Only this computer is covered, and only as far back as Claude Code kept your sessions.
+- Claude Code covers one computer, as far back as it kept your sessions. A chat export leaves out deleted and incognito chats.
 - The word cloud and kinds of request work in English only.
 - Achievements and setbacks are Claude's reading. Correct them and ask it to rebuild.
+- The format of chat exports is not documented. This was built from public descriptions and tested with a made-up export, not yet a real one.
 - Tested on a Mac. Windows support is new and has not been tried on a real Windows computer.
 
 ## If you are trying the pilot
