@@ -6,13 +6,15 @@ A skill for Claude Code and Claude chat that turns your own sessions into a priv
 
 It is for your own reflection. It does not measure performance, and nobody should ask you for your page.
 
-![The top of an example page: a calendar with a cross for every day worked, and totals for hours, days, messages, sessions and tokens](docs/page.png)
+![An example screen: about 310 hours with Claude in very large type, with totals for days, messages, sessions and tokens below](docs/page.png)
 
 ![A word cloud in the shape of a Christmas tree, next to bars showing the kinds of prompts sent](docs/word-tree.png)
 
-![The same page in its New Year look, with fireworks](docs/new-year.png)
+![The last screen in the New Year look: a picture to share with hours, work personality, top models and top skills](docs/new-year.png)
 
 *All pictures use made-up data. A switch at the top right changes the page between Christmas, New Year and Dark mode.*
+
+It opens as a story, one screen at a time, with optional music. You also get your top model, top skills, a work personality for fun, and a picture to share at the end. The picture has no projects or people on it, but it does show the names of your top skills, so read them first.
 
 ## Which one should you use?
 
@@ -86,7 +88,8 @@ Claude Code deletes old sessions after a while. Run this every month or quarter 
 
 - Hours are estimated from the pauses between messages. Meetings, design tools and email are not counted.
 - Claude Code covers one computer, as far back as it kept your sessions. A chat export leaves out deleted and incognito chats.
-- The word cloud and kinds of request work in English only.
+- The word cloud, the kinds of request and the work personality work in English only.
+- "Top collaborator" counts comment threads you both wrote in. It can't see meetings or calls.
 - Achievements and setbacks are Claude's reading. Correct them and ask it to rebuild.
 - The format of chat exports is not documented. This was built from public descriptions and tested with a made-up export, not yet a real one.
 - Tested on a Mac. Windows support is new and has not been tried on a real Windows computer.

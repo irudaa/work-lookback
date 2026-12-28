@@ -64,8 +64,13 @@ def project_of(cwd):
     return os.path.basename(cwd.rstrip("/")) or "No folder"
 
 
+def skill_name(s):
+    """The same skill can come from a plugin or a folder: 'figma:figma-use' and 'figma-use' are one."""
+    return str(s).strip("/ ").split(":")[-1]
+
+
 def read_file(path):
-    out = {"human": [], "usage": {}, "sched": [], "prs": {}, "title": {}, "last": {}, "links": {}, "bad": 0}
+    out = {"human": [], "usage": {}, "sched": [], "prs": {}, "title": {}, "last": {}, "links": {}, "skills": set(), "bad": 0}
     sub = "/subagents/" in path.replace("\\", "/")
     with open(path, errors="replace", encoding="utf-8") as f:
         for line in f:
@@ -95,6 +100,9 @@ def read_file(path):
                     v = [u.get(x) or 0 for x in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")]
                     old = out["usage"].get(k)
                     out["usage"][k] = (d["timestamp"], sid, m.get("model"), [max(a, b) for a, b in zip(v, old[3])] if old else v)
+                for b in m.get("content") if isinstance(m.get("content"), list) else []:
+                    if b.get("type") == "tool_use" and b.get("name") == "Skill" and (b.get("input") or {}).get("skill"):
+                        out["skills"].add((sid, d.get("timestamp") or "", skill_name(b["input"]["skill"])))
                 t = text_of(m.get("content"))
                 if t and not sub:
                     out["last"][sid] = (d.get("timestamp") or "", clean(t)[:700])
@@ -102,6 +110,9 @@ def read_file(path):
                 if (d.get("origin") or {}).get("subkind") == "scheduled-trigger":
                     out["sched"].append((d.get("uuid"), d["timestamp"], sid))
                 elif is_human(d):
+                    if d.get("origin"):  # typed as a slash command; the app's own commands carry no origin
+                        for name in re.findall(r"<command-name>\s*/?([^<\s]+)", text_of(d["message"].get("content"))):
+                            out["skills"].add((sid, d["timestamp"], skill_name(name)))
                     out["human"].append((d.get("uuid"), d["timestamp"], sid, d.get("cwd"), clean(text_of(d["message"].get("content")))[:400]))
     return out
 
@@ -148,7 +159,7 @@ def collect(root, start, end, exports=()):
     files = sorted(glob.glob(glob.escape(root) + "/**/*.jsonl", recursive=True), key=os.path.getsize, reverse=True)
     if not files and not exports:
         sys.exit(f"No Claude Code sessions in {root}. In Claude chat, pass the data export with --chat.")
-    human, usage, sched, prs, titles, last, links, bad = {}, {}, {}, {}, {}, {}, {}, 0
+    human, usage, sched, prs, titles, last, links, skill_uses, bad = {}, {}, {}, {}, {}, {}, {}, set(), 0
     chat = chats.read(exports, clean, LINK)
     if exports and not chat["human"]:
         sys.exit("No conversations found in the export. It should contain a conversations.json.")
@@ -171,6 +182,7 @@ def collect(root, start, end, exports=()):
                     last[s] = v
             for k, v in r["links"].items():
                 links.setdefault(k, Counter()).update(v)
+            skill_uses |= r.get("skills", set())
             bad += r["bad"]
 
     inside = lambda ts: start <= local(ts).date() <= end
@@ -226,6 +238,7 @@ def collect(root, start, end, exports=()):
             b["names"].update(names); b["sessions"].add(sid); b["dates"].add(day)
     named = lambda c: next((n for n, _ in c.most_common() if n), "")
     early = [(t, x) for t, x in prompt_log(root) if start <= t.date() <= end and t.date() < (code_from or date.min)]
+    skills = Counter(name for _, name in {(sid, name) for sid, ts, name in skill_uses if ts and inside(ts) and sid in sessions})
     pr_in = {u: v for u, v in prs.items() if v[1] and inside(v[1])}
     stats = {
         "period": [start.isoformat(), end.isoformat()], "sources": sources, "first_record": cover.isoformat(), "first_code_record": code_from and code_from.isoformat(), "generated": date.today().isoformat(),
@@ -239,7 +252,7 @@ def collect(root, start, end, exports=()):
         "boards": [{"tool": t, "key": k, "name": unquote(named(b["names"])).replace("-", " ").strip(), "sessions": len(b["sessions"]),
                     "first": min(b["dates"]), "last": max(b["dates"])}
                    for (t, k), b in sorted(boards.items(), key=lambda x: -len(x[1]["sessions"]))],
-        "models": dict(models.most_common(8)), **{f"prompt_{k}": v for k, v in words.count([h[4] for _, h in H]).items()},
+        "models": dict(models.most_common(8)), "skills": dict(skills.most_common(8)), **{f"prompt_{k}": v for k, v in words.count([h[4] for _, h in H]).items()},
     }
     stats["session_list"] = [{"id": sid, "title": s["title"], "project": s["project"], "first": s["first"].date().isoformat(), "last": s["last"].date().isoformat(),
                               "prompts": len(s["prompts"]), "output": sess_tok[sid]} for sid, s in sessions.items()]
@@ -272,6 +285,7 @@ def selftest():
          user("3", "2026-03-04T12:50:00Z", "see https://www.figma.com/design/ABCDEFGHIJKLMNOPQRSTUV/(Test)-My-File?node-id=1-2"), user("4", "2026-03-04T12:51:00Z", "auto", origin={"kind": "task-notification"}),
          user("5", "2026-03-04T12:52:00Z", "run", origin={"kind": "task-notification", "subkind": "scheduled-trigger"}),
          reply("2026-03-04T12:01:00Z", 5), reply("2026-03-04T12:01:01Z", 9)]
+    a[-1]["message"]["content"] = [{"type": "tool_use", "name": "Skill", "input": {"skill": x}} for x in ("figma:figma-use", "figma-use")]
     with tempfile.TemporaryDirectory() as d:
         for name in ("a", "fork"):  # the fork repeats every line and must change nothing
             with open(f"{d}/{name}.jsonl", "w", encoding="utf-8") as f:
@@ -295,6 +309,7 @@ def selftest():
     assert (s["prompts"], s["sessions"], s["scheduled_runs"]) == (3, 1, 1), s
     assert s["tokens"]["output"] == 9, "streamed lines of one reply count once"
     assert sum(active_minutes([local(x["timestamp"]) for x in a[:3]], 30).values()) == 10, "long pause is skipped"
+    assert s["skills"] == {"figma-use": 1}, "one skill, one session, whatever its prefix"
     assert s["projects"][0]["name"] == "app" and "hunter2" not in digest
     assert [(b["name"], b["sessions"]) for b in s["boards"]] == [("(Test) My File", 1)], s["boards"]
     assert project_of("C:\\work\\app\\.claude\\worktrees\\w") == "app", "Windows folders"

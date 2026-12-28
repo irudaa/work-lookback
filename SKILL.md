@@ -49,7 +49,7 @@ python3 <skill>/scripts/collect.py --from 2026-01-01 --to 2026-12-31 --chat expo
 
 Exports have no token counts, so the page leaves tokens out. Don't estimate them. If the export can't be read, say so and stop; the format isn't documented and may have changed.
 
-It writes `stats.json` (numbers, session list, linked Figma and Miro files) and `digest.md` (per session: title, dates, first and last messages, final reply, links). It also counts the words and kinds of request in their own messages (`prompt_words`, `prompt_kinds`). Look through the words for names of people or customers and delete those rows. Use these numbers as they are. Don't recount by hand: forks, subagents and scheduled runs repeat messages, and simple counts come out several times too high.
+It writes `stats.json` (numbers, session list, linked Figma and Miro files) and `digest.md` (per session: title, dates, first and last messages, final reply, links). It also counts the words and kinds of request in their own messages (`prompt_words`, `prompt_kinds`), the models used, and in how many sessions each skill was used. Look through the words for names of people or customers and delete those rows. Use these numbers as they are. Don't recount by hand: forks, subagents and scheduled runs repeat messages, and simple counts come out several times too high.
 
 ## 3. Read
 
@@ -83,6 +83,8 @@ If a connector is missing or refuses, write that in `sources` and carry on. Neve
  "done":  [{"title": "", "what": "", "check": "checked", "evidence": []}],
  "didnt": [{"title": "", "happened": "", "learned": "", "check": "read", "evidence": []}],
  "open":  [{"title": "", "state": "active", "last": "2026-12-16", "where": "", "next": "", "resume": "", "check": "read", "evidence": []}],
+ "people": [{"name": "", "days": 5, "count": 10, "what": "What you worked on together", "check": "checked", "evidence": []}],
+ "people_how": "What was counted, where, and what is missing",
  "questions": ["", "", ""],
  "caveats": [{"title": "", "effect": "Too low", "text": ""}],
  "sources": [{"name": "", "text": "What was looked at, and how deeply"}]
@@ -93,6 +95,7 @@ If a connector is missing or refuses, write that in `sources` and carry on. Neve
 - **check**: `checked` only if you opened the thing itself and it supports the sentence. Otherwise `read`.
 - **state**: `active` if it moved in the last few weeks, `quiet` if it stopped without an ending.
 - **effect**: `Too low`, `Too high` or `Unsure`. The script adds the caveats that always apply, so write only the ones special to this person. Figma, Miro and meeting time is usually the biggest.
+- **people**: optional, at most four, for the "top collaborator" screen. Use it only when you can count: threads where both wrote, in Figma or Miro comments or pull request reviews. `days` is the number of different days, `count` the number of threads. Days rank first, so one long review does not win. If one person has the most threads but few days, say so in `people_how`. Leave it out rather than guess from memory or mentions.
 - **resume**: a prompt that works in a fresh session. Name the exact link or folder and the last known state, ask for current state first, and say to change nothing before a yes and to report anything it can't open.
 
 Writing it well:
@@ -100,7 +103,7 @@ Writing it well:
 - Aim for 4 to 8 finished things, 3 to 5 setbacks, and at most 10 open threads. Choose what changed something, not what took most messages.
 - Say what happened in plain, specific words. Use the person's own phrases when they are good. No praise you can't point to.
 - Setbacks are about the work, not the person. Each one needs a lesson that the record supports.
-- On shared boards and files, say the credit is shared. Leave out names of colleagues and customers, and anything about health, pay or conflict.
+- On shared boards and files, say the credit is shared. Leave out names of customers, and of colleagues outside `people`, and anything about health, pay or conflict.
 - A hedge belongs in the item itself. "No sign it was announced" is honest; "not announced" may be wrong.
 
 ## 6. Screenshots, only if asked
@@ -126,11 +129,13 @@ Then write in `story.json` how you checked them: `"shots_checked": "Looked at ea
 python3 <skill>/scripts/build.py DIR
 ```
 
+The page opens as a story: one screen per chapter, with Back and Next, arrow keys, swiping on a phone, and a chapter bar at the top. Long lists stay on one screen, with the items on the left. Music starts only if the person presses "Start with music". The model, skill, collaborator and personality screens appear only when there is data for them; the personality comes from the counts, and is for fun. The last screen is a picture to share. It holds no projects, people or screenshots, but it does show skill names, which can give away a company or product, so say that. "One page" shows everything as one long page. When you check it, click through to the last step, not only the first.
+
 The page has a switch at the top right: Christmas, New Year and Dark mode. It opens in Christmas, or in Dark mode for people whose screen is set to dark. To open in New Year, put `"look": "ny"` in `story.json`. For another occasion, add a look in `assets/page.html`, and keep the structure and the labels.
 
 The build stops if an item has no evidence, cites a session that doesn't exist, or says `checked` without a link or folder. Fix the item or remove it; don't loosen the check.
 
-Open the page once at desktop and phone width. Then publish `DIR/index.html` as a private artifact, reading the artifact guide first. In Claude chat, show the finished `index.html` as an artifact, or give it as a file to open in a browser if that isn't possible. Don't rewrite the page by hand to make it fit. The page names real projects and links to internal files, so tell the person it is private and to check every line before showing it to anyone, and never to post it publicly.
+Open the page once at desktop and phone width. Then publish `DIR/index.html` as a private artifact, reading the artifact guide first. In Claude chat, show the finished `index.html` as an artifact, or give it as a file to open in a browser if that isn't possible. For "Save my reflection" to keep answers with the page, declare the `db`, `user` and `downloads` capabilities on the artifact, if your artifact tools offer that. Without them the page offers a file instead, and may not be able to save the picture. Don't rewrite the page by hand to make it fit. The page names real projects and links to internal files, so tell the person it is private and to check every line before showing it to anyone, and never to post it publicly.
 
 ## 8. Hand over
 

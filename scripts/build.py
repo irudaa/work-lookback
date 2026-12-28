@@ -58,6 +58,16 @@ def check(stats, story, folder="."):
                 bad.append(f"{where}: state must be active or quiet")
             item["evidence"] = evidence(item, where)
 
+    people = story.get("people", [])
+    for p in people:
+        where = f"people / {p.get('name', '?')}"
+        bad += [f"{where}: missing '{f}'" for f in ("name", "what") if not p.get(f)]
+        if any(type(p.get(f)) is not int or p[f] < 1 for f in ("days", "count")):
+            bad.append(f"{where}: days and count must be the different days and the conversations you counted")
+        p["evidence"] = evidence(p, where)
+    if people and not story.get("people_how"):
+        bad.append("people_how: say what was counted and what is missing")
+
     used, themes = set(), []
     for t in story.get("themes", []):
         rows = [s for s in (session(r, f"theme {t['name']}") for r in t["sessions"]) if s]
@@ -83,9 +93,11 @@ def check(stats, story, folder="."):
         bad.append("shots_checked: say how each screenshot was checked for names, emails, customers and keys, or remove the shots")
     if bad:
         raise ValueError("\n".join(bad))
+    # Days first: one long review on one day is not the person you worked with most.
+    story["people"] = sorted(people, key=lambda p: (-p["days"], -p["count"]))
 
     keep = ("sources", "period", "first_record", "generated", "sessions", "prompts", "active_days", "longest_streak", "hours", "scheduled_runs",
-            "tokens", "months", "days", "day_hours", "clock", "prompt_log_before_first_record", "prompt_words", "prompt_kinds", "prompt_counted")
+            "tokens", "months", "days", "day_hours", "clock", "prompt_log_before_first_record", "models", "skills", "prompt_words", "prompt_kinds", "prompt_counted")
     return {"stats": {k: stats[k] for k in keep if k in stats}, "story": {**story, "themes": themes, "caveats": caveats(stats) + story.get("caveats", [])}}
 
 
@@ -151,6 +163,14 @@ def selftest():
                   item(evidence=[{"url": "javascript:x", "label": "a", "date": "b"}])):
         try:
             check(stats, {"done": [wrong]})
+        except ValueError:
+            continue
+        raise AssertionError(f"accepted {wrong}")
+    who = lambda **k: {"name": "n", "what": "w", "count": 2, "days": 2, "check": "read", "evidence": [{"session": "abcdefgh"}], **k}
+    assert [p["count"] for p in check(stats, {"people": [who(count=9, days=1), who(), who(count=5)], "people_how": "h"})["story"]["people"]] == [5, 2, 9]
+    for wrong in ({"people": [who(count="many")], "people_how": "h"}, {"people": [who(evidence=[])], "people_how": "h"}, {"people": [who()]}):
+        try:
+            check(stats, wrong)
         except ValueError:
             continue
         raise AssertionError(f"accepted {wrong}")
