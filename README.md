@@ -16,6 +16,10 @@ It is for your own reflection. It does not measure performance, and nobody shoul
 
 It opens as a story, one screen at a time, with optional music. You also get your top model, top skills, a work personality for fun, and a picture to share at the end. The picture has no projects or people on it, but it does show the names of your top skills, so read them first.
 
+## Also here: Slack lookback
+
+A second skill, installed on its own. It turns the messages you sent on Slack into a private page about how you communicate: who you talk to, what gets answers, and a few habits to grow. It needs Slack connected to your AI tool, which works in Claude Code today and takes more setup in Codex. [Read more and install it](slack-lookback/README.md).
+
 ## Which one should you use?
 
 | | Claude Code | Claude chat |

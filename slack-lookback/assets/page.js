@@ -1,0 +1,15 @@
+const root=document.documentElement,$=i=>document.getElementById(i),P=[...document.querySelectorAll('.part')],B=P.map(p=>p.parentNode);let at=0;
+const w=x=>`<svg viewBox="0 0 100 100">${x}</svg>`,ball=c=>w(`<path d="M42 6h16v10H42z" fill="var(--s3)"/><circle cx="50" cy="55" r="42" fill="${c}"/>`);
+$('deco').children[0].innerHTML=ball('var(--s1)');$('deco').children[1].innerHTML=ball('var(--s2)');$('deco').children[2].innerHTML=w('<path fill="var(--s3)" d="M50 2l14 32 35 3-27 23 8 34-30-18-30 18 8-34L1 37l35-3z"/>');
+const bold=[[62,34,-12,1,86,16,18,1,91,66,0,1],[58,-22,20,1.15,88,86,-20,1.2,84,13,30,1],[70,40,40,.9,88,12,60,1,88,60,-20,1.1],[64,-10,-30,1.2,90,72,10,1.3,74,70,45,1.2]],rest=[82,72,10,.7,110,-20,90,1,-25,110,0,1];
+$('segs').innerHTML=B.map((b,i)=>`<button type="button" data-s="${i}" aria-label="${b.dataset.t}" title="${b.dataset.t}"><span><i></i></span></button>`).join('');
+const story=()=>root.classList.contains('story'),fits=()=>document.body.classList.toggle('fits',root.scrollHeight<=innerHeight+4);
+const size=()=>{const set=z=>root.style.setProperty('--z',z.toFixed(3));if(!story()||innerWidth<=820)return set(1);const z=Math.min(1.8,Math.max(1,Math.min(innerWidth*.9/1240,(innerHeight-172)/620)));set(z);const h=P[at].getBoundingClientRect().height,room=innerHeight-220;if(h>room)set(Math.max(.92,z*room/h))};
+const go=s=>{at=Math.max(0,Math.min(P.length-1,s));P.forEach((p,i)=>p.classList.toggle('on',i===at));const t=B[at].dataset.tone;if(story())document.body.dataset.tone=t||'snow';
+const q=t?bold[at%4]:rest;[...$('deco').children].forEach((e,j)=>{const [x,y,a,z]=q.slice(j*4);e.style.transform=`translate(${x}vw,${y}vh) rotate(${a}deg) scale(${z})`});
+[...$('segs').children].forEach((b,j)=>{b.querySelector('i').style.transform=`scaleX(${j<=at?1:0})`;j===at?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});
+$('where').textContent=at?B[at].dataset.t:'';$('back').classList.toggle('off',!at);$('fwd').classList.toggle('off',at===P.length-1);$('fwd').textContent=at?'Next':'Start';$('say').textContent=B[at].dataset.t;size();if(story()){scrollTo(0,0);fits()}};
+const view=v=>{root.classList.toggle('story',v);if(v)go(at);else{delete document.body.dataset.tone;size();scrollTo(0,0)}$('steps').hidden=v};
+$('fwd').onclick=()=>go(at+1);$('back').onclick=()=>go(at-1);$('segs').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.s)};$('whole').onclick=()=>view(false);$('steps').onclick=()=>view(true);addEventListener('resize',()=>{size();fits()});
+addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d&&story()&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.target.closest('input')){e.preventDefault();go(at+d)}});
+$('looks').onchange=e=>root.dataset.look=e.target.value;const L=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'xmas';root.dataset.look=L;document.querySelector(`#looks [value=${L}]`).checked=true;view(true);

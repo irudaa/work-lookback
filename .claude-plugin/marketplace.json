@@ -1,12 +1,17 @@
 {
   "name": "irudaa",
   "owner": { "name": "irudaa" },
-  "description": "Claude Code skills by irudaa",
+  "description": "Skills by irudaa for looking back at your own work",
   "plugins": [
     {
       "name": "work-lookback",
       "source": "./",
       "description": "Turn your own Claude Code sessions into a private year in review"
+    },
+    {
+      "name": "slack-lookback",
+      "source": "./slack-lookback",
+      "description": "Turn the Slack messages you sent into a private page about how you communicate"
     }
   ]
 }
